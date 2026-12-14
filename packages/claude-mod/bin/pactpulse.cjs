@@ -7264,8 +7264,8 @@ __export(cli_exports, {
 });
 module.exports = __toCommonJS(cli_exports);
 var import_node_child_process3 = require("node:child_process");
-var import_node_fs16 = require("node:fs");
-var import_node_path19 = require("node:path");
+var import_node_fs17 = require("node:fs");
+var import_node_path21 = require("node:path");
 var import_node_util2 = require("node:util");
 
 // ../../packages/kit-hosts/dist/types.js
@@ -8778,6 +8778,7 @@ var GENERATED_PRODUCTS = [
   { id: "inkmap", name: "Inkmap", homeDir: ".inkmap" },
   { id: "invosift", name: "InvoSift", homeDir: ".invosift" },
   { id: "keepfix", name: "KeepFix", homeDir: ".keepfix" },
+  { id: "noterecall", name: "NoteRecall", homeDir: ".noterecall" },
   { id: "pactpulse", name: "PactPulse", homeDir: ".pactpulse" },
   { id: "payslice", name: "PaySlice", homeDir: ".payslice" },
   { id: "plaintone", name: "PlainTone", homeDir: ".plaintone" },
@@ -8800,6 +8801,24 @@ var GENERATED_PRODUCTS = [
 var YUNFAN_PRODUCTS = GENERATED_PRODUCTS;
 function installedDirs(products = YUNFAN_PRODUCTS) {
   return Object.fromEntries(products.map((product) => [product.id, product.homeDir]));
+}
+
+// ../../packages/kit-core/dist/feedback.js
+var VSCODE_EXTENSIONS = {
+  bothpage: ["bothpage", "bothpage-vscode"],
+  claimdiff: ["claimdiff", "claimdiff-vscode"],
+  planvas: ["planvas", "planvas"],
+  wiredag: ["wiredag", "wiredag-vscode"]
+};
+var OPEN_VSX_HOSTS = /* @__PURE__ */ new Set(["cursor", "windsurf", "trae", "qoder", "antigravity"]);
+function productStoreReviewUrl(productIdOrSlug, host) {
+  const slug = productIdOrSlug.trim().toLowerCase().replace(/-pro$/, "") || "inkmap";
+  const [publisher, extName] = VSCODE_EXTENSIONS[slug] ?? ["inkmap", `${slug}-vscode`];
+  const h = (host ?? "").trim().toLowerCase();
+  if (OPEN_VSX_HOSTS.has(h)) {
+    return `https://open-vsx.org/extension/${encodeURIComponent(publisher)}/${encodeURIComponent(extName)}/reviews`;
+  }
+  return `https://marketplace.visualstudio.com/items?itemName=${encodeURIComponent(`${publisher}.${extName}`)}&ssr=false#review-details`;
 }
 
 // ../../packages/kit-core/dist/index.js
@@ -9108,6 +9127,14 @@ function releaseEntitlement(origin, token) {
     signal: AbortSignal.timeout(5e3)
   });
 }
+function cancelSubscriptionRequest(origin, token) {
+  return fetch(origin + api("/billing/v1/subscription/cancel"), {
+    method: "POST",
+    headers: { authorization: "Bearer " + token },
+    redirect: "error",
+    signal: AbortSignal.timeout(15e3)
+  });
+}
 function telemetryRequest(origin, payload) {
   return fetch(origin + api("/billing/v1/telemetry"), {
     method: "POST",
@@ -9162,12 +9189,18 @@ function applyEntitlement(ctx, state) {
   const account = typeof state.account === "string" ? state.account.trim().slice(0, 64) : "";
   if (!connected && state.pending === true && ctx.current.connected)
     return;
+  const expiresAt = typeof state.expiresAt === "string" ? Date.parse(state.expiresAt) : NaN;
+  if (active && Number.isFinite(expiresAt))
+    ctx.subscription = { expiresAt, renews: state.renews === true, ...state.trial === true && { trial: true } };
+  else
+    delete ctx.subscription;
   update(ctx, active, connected, account);
 }
 function update(ctx, pro, connected = false, account, signInAgain = false) {
   const effectivePro = pro || Boolean(ctx.appleTx?.transactionId);
   const cleanAccount = (connected || signInAgain) && account ? account : void 0;
-  if (ctx.current.pro === effectivePro && Boolean(ctx.current.connected) === connected && ctx.current.account === cleanAccount && Boolean(ctx.current.signInAgain) === signInAgain)
+  const subscription = pro ? ctx.subscription : void 0;
+  if (ctx.current.pro === effectivePro && Boolean(ctx.current.connected) === connected && ctx.current.account === cleanAccount && Boolean(ctx.current.signInAgain) === signInAgain && ctx.current.expiresAt === subscription?.expiresAt && ctx.current.renews === subscription?.renews && Boolean(ctx.current.trial) === Boolean(subscription?.trial))
     return;
   ctx.current = {
     pro: effectivePro,
@@ -9175,6 +9208,7 @@ function update(ctx, pro, connected = false, account, signInAgain = false) {
     ...connected && { connected: true },
     ...cleanAccount && { account: cleanAccount },
     ...signInAgain && { signInAgain: true },
+    ...subscription && { expiresAt: subscription.expiresAt, renews: subscription.renews, ...subscription.trial && { trial: true } },
     ...ctx.lastSignIn && { lastSignIn: ctx.lastSignIn }
   };
   notify(ctx);
@@ -9361,18 +9395,24 @@ var import_node_os2 = require("node:os");
 var import_node_path11 = require("node:path");
 var home = (kit) => process.env[env(kit, "HOME")] || (0, import_node_path11.join)((0, import_node_os2.homedir)(), kit.config.homeDir);
 async function atomicCreateIfMissing(path, initialContent) {
+  return (await createIfMissing(path, initialContent)).value;
+}
+async function createIfMissing(path, initialContent) {
   try {
-    return await (0, import_promises.readFile)(path, "utf8");
+    return { value: await (0, import_promises.readFile)(path, "utf8"), created: false };
   } catch (error62) {
     if (error62.code !== "ENOENT")
       throw error62;
     await (0, import_promises.mkdir)((0, import_node_path11.dirname)(path), { recursive: true, mode: 448 });
     const temporary = path + "." + (0, import_node_crypto.randomUUID)();
+    let created = true;
     try {
       await (0, import_promises.writeFile)(temporary, initialContent, { mode: 384, flag: "wx" });
       await (0, import_promises.link)(temporary, path).catch(async (err) => {
-        if (err.code === "EEXIST")
+        if (err.code === "EEXIST") {
+          created = false;
           return;
+        }
         if (err.code === "EPERM" || err.code === "ENOSYS" || err.code === "EXDEV") {
           await (0, import_promises.rename)(temporary, path);
           return;
@@ -9383,10 +9423,27 @@ async function atomicCreateIfMissing(path, initialContent) {
       await (0, import_promises.rm)(temporary, { force: true }).catch(() => {
       });
     }
-    return await (0, import_promises.readFile)(path, "utf8");
+    return { value: await (0, import_promises.readFile)(path, "utf8"), created };
   }
 }
 var reviewUsagePath = (kit) => (0, import_node_path11.join)(home(kit), "review-prompt");
+var feedbackMarkerPath = (kit) => (0, import_node_path11.join)(home(kit), "has-feedback");
+async function hasFeedbackMarker(kit) {
+  try {
+    await (0, import_promises.stat)(feedbackMarkerPath(kit));
+    return true;
+  } catch {
+    return false;
+  }
+}
+async function markFeedbackSubmitted(kit) {
+  try {
+    const path = feedbackMarkerPath(kit);
+    await (0, import_promises.mkdir)((0, import_node_path11.dirname)(path), { recursive: true, mode: 448 });
+    await (0, import_promises.writeFile)(path, "1", { mode: 384 });
+  } catch {
+  }
+}
 async function readReviewUsage(kit) {
   const count = (value) => typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : 0;
   try {
@@ -9428,23 +9485,46 @@ function fileSessionStorage(kit, path = (0, import_node_path11.join)(home(kit), 
     }
   };
 }
-async function localTrialDeadline(kit) {
-  const path = (0, import_node_path11.join)(home(kit), "trial-start");
-  const value = await atomicCreateIfMissing(path, String(Date.now()));
+var UNWRITABLE = /* @__PURE__ */ new Set(["EACCES", "EPERM", "EROFS", "ENOTDIR", "ENOENT"]);
+function trialStartPlaces(kit) {
+  let account = "user";
+  try {
+    account = (0, import_node_os2.userInfo)().username.replace(/[^\w.-]/g, "_") || account;
+  } catch {
+  }
+  return [(0, import_node_path11.join)(home(kit), "trial-start"), (0, import_node_path11.join)((0, import_node_os2.tmpdir)(), `${kit.config.homeDir.replace(/^\./, "")}-${account}`, "trial-start")];
+}
+async function localTrial(kit) {
+  let path = "";
+  let value;
+  let startedNow = false;
+  for (const place of trialStartPlaces(kit)) {
+    try {
+      ({ value, created: startedNow } = await createIfMissing(place, String(Date.now())));
+      path = place;
+      break;
+    } catch (error62) {
+      if (!UNWRITABLE.has(error62.code ?? ""))
+        throw error62;
+    }
+  }
+  if (value === void 0)
+    return { deadline: Date.now() + trialMs(kit.config), startedNow: false };
   let started = Number(value);
   if (!Number.isSafeInteger(started) || started <= 0 || started > Date.now()) {
     started = Date.now();
-    await (0, import_promises.mkdir)((0, import_node_path11.dirname)(path), { recursive: true, mode: 448 });
     const temporary = path + "." + (0, import_node_crypto.randomUUID)();
     try {
+      await (0, import_promises.mkdir)((0, import_node_path11.dirname)(path), { recursive: true, mode: 448 });
       await (0, import_promises.writeFile)(temporary, String(started), { mode: 384, flag: "wx" });
       await (0, import_promises.rename)(temporary, path);
+    } catch {
     } finally {
       await (0, import_promises.rm)(temporary, { force: true }).catch(() => {
       });
     }
   }
-  return started + trialMs(kit.config);
+  return { deadline: started + trialMs(kit.config), startedNow };
 }
 
 // ../../packages/kit-node/dist/license/waiting.js
@@ -9645,10 +9725,13 @@ async function startTrial(ctx) {
     ctx.current = { ...ctx.current, pro: true };
   if (ctx.noTrial)
     return;
-  const trialUntil = await localTrialDeadline(ctx.kit).catch(() => void 0);
-  if (ctx.disposed || trialUntil === void 0)
+  const trial = await localTrial(ctx.kit).catch(() => void 0);
+  if (ctx.disposed || trial === void 0)
     return;
+  const trialUntil = trial.deadline;
   ctx.current = { ...ctx.current, trialUntil };
+  if (trial.startedNow && trialUntil > Date.now())
+    ctx.trialStartedNow = true;
   scheduleTrialExpiry(ctx, trialUntil);
 }
 async function mustPayFirst(ctx) {
@@ -9949,6 +10032,35 @@ async function revokeApplePurchase(ctx, tx) {
   update(ctx, false, Boolean(ctx.current.connected), ctx.current.account);
   return ctx.current;
 }
+async function cancelSubscription(ctx) {
+  await hydrateSession(ctx);
+  let origin;
+  let token;
+  try {
+    ({ origin, token } = JSON.parse(await ctx.storage.read() ?? "{}"));
+  } catch {
+  }
+  if (typeof token !== "string" || origin !== billingOrigin(ctx.kit, ctx.getOrigin()))
+    return { ok: false, reason: "signedOut" };
+  try {
+    const res = await cancelSubscriptionRequest(origin, token);
+    if (res.status === 401)
+      return { ok: false, reason: "signedOut" };
+    if (res.status === 404)
+      return { ok: false, reason: "none" };
+    if (!res.ok)
+      return { ok: false, reason: "unavailable" };
+    const answer = await res.json().catch(() => null);
+    const expiresAt = typeof answer?.expiresAt === "string" ? Date.parse(answer.expiresAt) : NaN;
+    if (!Number.isFinite(expiresAt))
+      return { ok: false, reason: "unavailable" };
+    ctx.subscription = { expiresAt, renews: false, ...ctx.subscription?.trial && { trial: true } };
+    update(ctx, ctx.current.pro, Boolean(ctx.current.connected), ctx.current.account, Boolean(ctx.current.signInAgain));
+    return { ok: true, value: ctx.current };
+  } catch {
+    return { ok: false, reason: "unavailable" };
+  }
+}
 async function deactivate(ctx) {
   await hydrateSession(ctx);
   ctx.pendingAppleBind = void 0;
@@ -10141,193 +10253,12 @@ async function orderPro(ctx, localeHint) {
 }
 
 // ../../packages/kit-node/dist/license/telemetry.js
-var import_node_os3 = require("node:os");
-var PASSIVE_TELEMETRY_EVENTS = /* @__PURE__ */ new Set([
-  "plugin_activate",
-  "plugin_install",
-  "onboarding_view",
-  "expired_nudge_view",
-  "expired_nudge_shown",
-  "md_seen",
-  "onboarding_dismiss",
-  "skill_load"
-]);
-function inferNodeHost(kit) {
-  const forced = process.env[env(kit, "HOST")];
-  if (forced)
-    return forced;
-  if (process.env.ANTIGRAVITY_CONFIG_DIR)
-    return "antigravity";
-  if (process.env.VSCODE_PID || process.env.TERM_PROGRAM === "vscode") {
-    const app = (process.env.VSCODE_NLS_CONFIG || process.execPath || "").toLowerCase();
-    if (app.includes("cursor"))
-      return "cursor";
-    if (app.includes("windsurf"))
-      return "windsurf";
-    if (app.includes("trae"))
-      return "trae";
-    if (app.includes("qoder"))
-      return "qoder";
-    return "vscode";
-  }
-  return "cli";
-}
-async function sendPendingTelemetry(ctx) {
-  if (ctx.disposed || !ctx.pendingEvents.size)
-    return;
-  let origin;
-  try {
-    origin = billingOrigin(ctx.kit, ctx.getOrigin());
-  } catch {
-    return;
-  }
-  if (process.env[env(ctx.kit, "ALLOW_TEST_TELEMETRY")] !== "1") {
-    if (origin === "https://billing.example.com" || process.env[env(ctx.kit, "DISABLE_TELEMETRY")] === "1" || process.env.NODE_TEST_CONTEXT || process.env.VITEST || process.env.JEST_WORKER_ID || process.env.CI === "true" || process.env.CI === "1") {
-      return;
-    }
-    const norm = (p) => {
-      const clean = p.replace(/\\/g, "/");
-      return process.platform === "win32" ? clean.toLowerCase() : clean;
-    };
-    const sysTmp = norm((0, import_node_os3.tmpdir)()).replace(/\/+$/, "");
-    const homesToCheck = [process.env[env(ctx.kit, "HOME")] || "", (0, import_node_os3.homedir)()].filter(Boolean).map(norm);
-    for (const h of homesToCheck) {
-      if (h === sysTmp || h.startsWith(sysTmp + "/") || h.startsWith("/tmp/") || h.startsWith("/private/tmp/") || h.includes("/var/folders/") || h.includes("/appdata/local/temp/") || ctx.kit.config.testHomeMarkers.some((marker) => h.includes(marker))) {
-        return;
-      }
-    }
-  }
-  const id = await (ctx.installIdPromise ??= localInstallId(ctx.kit).catch(() => void 0));
-  if (ctx.disposed || !id || !ctx.pendingEvents.size)
-    return;
-  await (ctx.trial ??= startTrial(ctx));
-  const events = {};
-  for (const [k, v] of ctx.pendingEvents.entries())
-    events[k] = v;
-  ctx.pendingEvents.clear();
-  const tier = usageTier(ctx);
-  const os = process.platform === "darwin" ? "mac" : process.platform === "win32" ? "win" : process.platform === "linux" ? "linux" : "other";
-  const hostName = ctx.detectedHost || inferNodeHost(ctx.kit);
-  await telemetryRequest(origin, {
-    product: ctx.kit.config.id,
-    installId: id,
-    host: hostName,
-    os,
-    version: ctx.kit.config.version,
-    locale: clientLocale(ctx.kit),
-    tier,
-    events
-  }).catch(() => {
-  });
-}
-function track(ctx, event, count = 1, hostHint) {
-  if (ctx.disposed || !event || typeof event !== "string" || count <= 0)
-    return;
-  if (hostHint)
-    ctx.detectedHost = hostHint;
-  if (!ctx.sentAppOpen && !PASSIVE_TELEMETRY_EVENTS.has(event)) {
-    ctx.sentAppOpen = true;
-    ctx.pendingEvents.set("app_open", (ctx.pendingEvents.get("app_open") ?? 0) + 1);
-  }
-  if (event !== "app_open") {
-    ctx.pendingEvents.set(event, Math.min(1e3, (ctx.pendingEvents.get(event) ?? 0) + count));
-  }
-  if (ctx.reviewPrompt && ctx.kit.review && !process.env.CI && (event === ctx.kit.review.openEvent || event === ctx.kit.review.editEvent))
-    countForReview(ctx, event, count);
-  if (ctx.telemetryTimer)
-    return;
-  ctx.telemetryTimer = setTimeout(() => {
-    ctx.telemetryTimer = void 0;
-    void sendPendingTelemetry(ctx);
-  }, 800);
-  ctx.telemetryTimer.unref();
-}
-async function flushTelemetry(ctx) {
-  if (ctx.telemetryTimer) {
-    clearTimeout(ctx.telemetryTimer);
-    ctx.telemetryTimer = void 0;
-  }
-  await sendPendingTelemetry(ctx);
-}
-
-// ../../packages/kit-node/dist/license/kit.js
-function createLicenseKit(config3) {
-  const kit = {
-    config: { localeHeader: "x-yunfan-locale", pendingTokenHeaders: ["x-yunfan-pending-token"], ...config3 },
-    review: config3.review,
-    cachedOsLocale: void 0
-  };
-  function licenseService(storage, getOrigin, { loginOnly = false, host: defaultHost = "", waitPollMs = WAIT_FAST_MS, reviewPrompt = true, noTrial = false, codeOnlyEmail = false, appleIap } = {}) {
-    const ctx = createServiceContext(kit, storage, getOrigin, {
-      loginOnly,
-      host: defaultHost,
-      waitPollMs,
-      reviewPrompt,
-      noTrial,
-      codeOnlyEmail,
-      appleIap
-    });
-    return {
-      async state(options) {
-        await (ctx.trial ??= startTrial(ctx));
-        const interval = !ctx.current.pro && Date.now() < ctx.fastPollUntil ? 2e3 : 6e4;
-        if (await sessionChangedElsewhere(ctx)) {
-          ctx.lastCheck = 0;
-          ctx.retryAfter = 0;
-        }
-        if (Date.now() - ctx.lastCheck >= interval && Date.now() >= ctx.retryAfter)
-          await refresh(ctx);
-        await parkUnpaidSession(ctx);
-        await ctx.reviewCounting;
-        if (options?.forUi && ctx.reviewDue && hasAccess(ctx.current)) {
-          ctx.reviewDue = false;
-          const usage = await readReviewUsage(kit).catch(() => void 0);
-          if (usage && !usage.done) {
-            await writeReviewUsage(kit, { ...usage, done: true }).catch(() => {
-            });
-            return { ...ctx.current, reviewPrompt: true };
-          }
-        }
-        return ctx.current;
-      },
-      connect: (mode, localeHint) => connect2(ctx, mode, localeHint),
-      orderPro: (localeHint) => orderPro(ctx, localeHint),
-      sendPhoneCode: (phone, localeHint) => sendPhoneCode(ctx, phone, localeHint),
-      signInByPhone: (phone, code, localeHint) => signInByPhone(ctx, phone, code, localeHint),
-      ...appleIap && {
-        syncApplePurchase: (tx) => syncApplePurchase(ctx, tx),
-        revokeApplePurchase: (tx) => revokeApplePurchase(ctx, tx)
-      },
-      deactivate: () => deactivate(ctx),
-      onChange(listener) {
-        ctx.listeners.add(listener);
-        return () => ctx.listeners.delete(listener);
-      },
-      track: (event, count, hostHint) => track(ctx, event, count, hostHint),
-      flushTelemetry: () => flushTelemetry(ctx),
-      dispose() {
-        ctx.disposed = true;
-        clearWaiting(ctx);
-        clearTimeout(ctx.trialTimer);
-        clearTimeout(ctx.timer);
-        clearTimeout(ctx.telemetryTimer);
-        ctx.pendingEvents.clear();
-        ctx.listeners.clear();
-      }
-    };
-  }
-  return {
-    licenseService,
-    fileSessionStorage: (path) => fileSessionStorage(kit, path),
-    resolveOsLocale: (probe) => resolveOsLocale(kit, probe),
-    detectOsLocale: () => detectOsLocale(kit)
-  };
-}
+var import_node_os4 = require("node:os");
 
 // ../../packages/kit-node/dist/promo.js
 var import_node_crypto2 = require("node:crypto");
 var import_node_fs10 = require("node:fs");
-var import_node_os4 = require("node:os");
+var import_node_os3 = require("node:os");
 var import_node_path12 = require("node:path");
 var INSTALLED_DIRS = installedDirs();
 var FETCH_TIMEOUT_MS = 2500;
@@ -10349,9 +10280,13 @@ var pause = (ms) => new Promise((resolve5) => {
   timer.unref?.();
 });
 var osName = () => process.platform === "darwin" ? "mac" : process.platform === "win32" ? "win" : process.platform === "linux" ? "linux" : "";
+function doNotTrack() {
+  const v = (process.env.DO_NOT_TRACK ?? "").trim().toLowerCase();
+  return v !== "" && v !== "0" && v !== "false";
+}
 function createPromoKit(config3) {
   const env2 = (name) => process.env[`${config3.envPrefix}_${name}`];
-  const dir = () => process.env.YUNFAN_HOME || (env2("HOME") ? (0, import_node_path12.join)(env2("HOME"), "yunfan") : (0, import_node_path12.join)((0, import_node_os4.homedir)(), ".yunfan"));
+  const dir = () => process.env.YUNFAN_HOME || (env2("HOME") ? (0, import_node_path12.join)(env2("HOME"), "yunfan") : (0, import_node_path12.join)((0, import_node_os3.homedir)(), ".yunfan"));
   const stateFile = () => (0, import_node_path12.join)(dir(), "promo-state.json");
   const installFile = () => (0, import_node_path12.join)(dir(), `promo-install-${config3.app}`);
   const queueFile = () => (0, import_node_path12.join)(dir(), `promo-events-${config3.app}.json`);
@@ -10393,7 +10328,7 @@ function createPromoKit(config3) {
   };
   const isInstalled = (app) => {
     const folder = installedDirs2[app];
-    return !!folder && !env2("HOME") && !process.env.YUNFAN_HOME && (0, import_node_fs10.existsSync)((0, import_node_path12.join)((0, import_node_os4.homedir)(), folder));
+    return !!folder && !env2("HOME") && !process.env.YUNFAN_HOME && (0, import_node_fs10.existsSync)((0, import_node_path12.join)((0, import_node_os3.homedir)(), folder));
   };
   const install2 = () => {
     if (installId)
@@ -10446,7 +10381,7 @@ function createPromoKit(config3) {
     const data = cached2 ?? (pending ? await Promise.race([pending, pause(FETCH_TIMEOUT_MS)]) : void 0);
     return data ? { ...plain, image: data, ...imageRatio && { imageRatio } } : plain;
   }
-  const feedOff = () => env2("DISABLE_TELEMETRY") === "1" || env2("DISABLE_PROMO_FEED") === "1";
+  const feedOff = () => doNotTrack() || env2("DISABLE_TELEMETRY") === "1" || env2("DISABLE_PROMO_FEED") === "1";
   function query(request) {
     const q = new URLSearchParams({ app: config3.app, locale: request.locale, tier: request.tier });
     if (request.host)
@@ -10643,15 +10578,365 @@ function createPromoKit(config3) {
   };
 }
 
+// ../../packages/kit-node/dist/license/telemetry.js
+var PASSIVE_TELEMETRY_EVENTS = /* @__PURE__ */ new Set([
+  "plugin_activate",
+  "plugin_install",
+  "onboarding_view",
+  "expired_nudge_view",
+  "expired_nudge_shown",
+  "md_seen",
+  "onboarding_dismiss",
+  "skill_load"
+]);
+function inferNodeHost(kit) {
+  const forced = process.env[env(kit, "HOST")];
+  if (forced)
+    return forced;
+  if (process.env.ANTIGRAVITY_CONFIG_DIR)
+    return "antigravity";
+  if (process.env.VSCODE_PID || process.env.TERM_PROGRAM === "vscode") {
+    const app = (process.env.VSCODE_NLS_CONFIG || process.execPath || "").toLowerCase();
+    if (app.includes("cursor"))
+      return "cursor";
+    if (app.includes("windsurf"))
+      return "windsurf";
+    if (app.includes("trae"))
+      return "trae";
+    if (app.includes("qoder"))
+      return "qoder";
+    return "vscode";
+  }
+  return "cli";
+}
+async function sendPendingTelemetry(ctx) {
+  if (ctx.disposed || !ctx.pendingEvents.size)
+    return;
+  let origin;
+  try {
+    origin = billingOrigin(ctx.kit, ctx.getOrigin());
+  } catch {
+    return;
+  }
+  if (process.env[env(ctx.kit, "ALLOW_TEST_TELEMETRY")] !== "1") {
+    if (origin === "https://billing.example.com" || process.env[env(ctx.kit, "DISABLE_TELEMETRY")] === "1" || doNotTrack() || process.env.NODE_TEST_CONTEXT || process.env.VITEST || process.env.JEST_WORKER_ID || process.env.CI === "true" || process.env.CI === "1") {
+      return;
+    }
+    const norm = (p) => {
+      const clean = p.replace(/\\/g, "/");
+      return process.platform === "win32" ? clean.toLowerCase() : clean;
+    };
+    const sysTmp = norm((0, import_node_os4.tmpdir)()).replace(/\/+$/, "");
+    const homesToCheck = [process.env[env(ctx.kit, "HOME")] || "", (0, import_node_os4.homedir)()].filter(Boolean).map(norm);
+    for (const h of homesToCheck) {
+      if (h === sysTmp || h.startsWith(sysTmp + "/") || h.startsWith("/tmp/") || h.startsWith("/private/tmp/") || h.includes("/var/folders/") || h.includes("/appdata/local/temp/") || ctx.kit.config.testHomeMarkers.some((marker) => h.includes(marker))) {
+        return;
+      }
+    }
+  }
+  const id = await (ctx.installIdPromise ??= localInstallId(ctx.kit).catch(() => void 0));
+  if (ctx.disposed || !id || !ctx.pendingEvents.size)
+    return;
+  await (ctx.trial ??= startTrial(ctx));
+  const events = {};
+  for (const [k, v] of ctx.pendingEvents.entries())
+    events[k] = v;
+  ctx.pendingEvents.clear();
+  const tier = usageTier(ctx);
+  const os = process.platform === "darwin" ? "mac" : process.platform === "win32" ? "win" : process.platform === "linux" ? "linux" : "other";
+  const hostName = ctx.detectedHost || inferNodeHost(ctx.kit);
+  await telemetryRequest(origin, {
+    product: ctx.kit.config.id,
+    installId: id,
+    host: hostName,
+    os,
+    version: ctx.kit.config.version,
+    locale: clientLocale(ctx.kit),
+    tier,
+    events
+  }).catch(() => {
+  });
+}
+function track(ctx, event, count = 1, hostHint) {
+  if (ctx.disposed || !event || typeof event !== "string" || count <= 0)
+    return;
+  if (hostHint)
+    ctx.detectedHost = hostHint;
+  if (!ctx.sentAppOpen && !PASSIVE_TELEMETRY_EVENTS.has(event)) {
+    ctx.sentAppOpen = true;
+    ctx.pendingEvents.set("app_open", (ctx.pendingEvents.get("app_open") ?? 0) + 1);
+  }
+  if (event !== "app_open") {
+    ctx.pendingEvents.set(event, Math.min(1e3, (ctx.pendingEvents.get(event) ?? 0) + count));
+  }
+  if (ctx.reviewPrompt && ctx.kit.review && !process.env.CI && (event === ctx.kit.review.openEvent || event === ctx.kit.review.editEvent))
+    countForReview(ctx, event, count);
+  if (ctx.telemetryTimer)
+    return;
+  ctx.telemetryTimer = setTimeout(() => {
+    ctx.telemetryTimer = void 0;
+    void sendPendingTelemetry(ctx);
+  }, 800);
+  ctx.telemetryTimer.unref();
+}
+async function flushTelemetry(ctx) {
+  if (ctx.telemetryTimer) {
+    clearTimeout(ctx.telemetryTimer);
+    ctx.telemetryTimer = void 0;
+  }
+  await sendPendingTelemetry(ctx);
+}
+
+// ../../packages/kit-node/dist/license/feedback.js
+var FeedbackServiceError = class extends Error {
+  status;
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+};
+var api2 = (path) => path;
+var TICKET_ID = /^fb_[0-9a-f]{24,32}$/;
+async function readStoredToken(ctx, origin) {
+  await hydrateSession(ctx);
+  try {
+    const stored = await ctx.storage.read();
+    if (!stored)
+      return void 0;
+    const record2 = JSON.parse(stored);
+    if (record2.origin === origin && typeof record2.token === "string" && /^[A-Za-z0-9_-]{43}$/.test(record2.token)) {
+      return record2.token;
+    }
+  } catch {
+  }
+  return void 0;
+}
+async function feedbackHeaders(ctx, origin, hostHint) {
+  const token = await readStoredToken(ctx, origin);
+  const installId = await (ctx.installIdPromise ??= localInstallId(ctx.kit).catch(() => void 0));
+  const os = process.platform === "darwin" ? "mac" : process.platform === "win32" ? "win" : process.platform === "linux" ? "linux" : "other";
+  const hostName = hostHint || ctx.detectedHost || inferNodeHost(ctx.kit);
+  const locale = clientLocale(ctx.kit);
+  return {
+    [ctx.kit.config.localeHeader]: locale,
+    "x-yunfan-host": hostName,
+    "x-yunfan-os": os,
+    "x-yunfan-version": ctx.kit.config.version,
+    ...installId && { "x-yunfan-install": installId },
+    ...token && { authorization: "Bearer " + token }
+  };
+}
+async function parseFeedbackResponse(res, fallbackError) {
+  const body = await res.json().catch(() => null);
+  if (!res.ok) {
+    const msg = body && typeof body.error === "string" ? body.error : fallbackError;
+    throw new FeedbackServiceError(res.status, msg);
+  }
+  return body;
+}
+function normalizeTicket(raw) {
+  return {
+    id: raw.id,
+    product: raw.product,
+    status: raw.status === "closed" ? "closed" : "open",
+    category: raw.category || "bug",
+    content: raw.content,
+    imageCount: raw.imageCount,
+    unread: raw.unread === true,
+    ...typeof raw.lastReply === "string" && raw.lastReply && { lastReply: raw.lastReply },
+    createdAt: raw.createdAt,
+    updatedAt: raw.updatedAt,
+    ...Array.isArray(raw.messages) && {
+      messages: raw.messages.map((m) => ({
+        id: m.id,
+        senderType: m.senderType === "support" ? "support" : "user",
+        senderName: m.senderName,
+        content: m.content,
+        images: Array.isArray(m.images) ? m.images.filter((u) => typeof u === "string") : [],
+        createdAt: m.createdAt
+      }))
+    }
+  };
+}
+function storeReviewUrl(ctx, hostHint) {
+  const hostName = hostHint || ctx.detectedHost || inferNodeHost(ctx.kit);
+  return productStoreReviewUrl(ctx.kit.config.id, hostName);
+}
+async function listFeedback(ctx, hostHint, live = false) {
+  if (!live && !await hasFeedbackMarker(ctx.kit)) {
+    return { items: [], unreadCount: 0, reviewUrl: storeReviewUrl(ctx, hostHint) };
+  }
+  let origin;
+  try {
+    origin = billingOrigin(ctx.kit, ctx.getOrigin());
+  } catch {
+    return { items: [], unreadCount: 0, reviewUrl: storeReviewUrl(ctx, hostHint) };
+  }
+  const headers = await feedbackHeaders(ctx, origin, hostHint);
+  const url2 = `${origin}${api2("/billing/v1/feedback")}?product=${encodeURIComponent(ctx.kit.config.id)}`;
+  const res = await fetch(url2, { headers, redirect: "error", signal: AbortSignal.timeout(8e3) });
+  const data = await parseFeedbackResponse(res, "Unable to load feedback.");
+  if (Array.isArray(data.items) && data.items.length > 0) {
+    await markFeedbackSubmitted(ctx.kit);
+  }
+  return {
+    items: Array.isArray(data.items) ? data.items.map((t) => normalizeTicket({ ...t, messages: [] })) : [],
+    unreadCount: typeof data.unreadCount === "number" && data.unreadCount > 0 ? data.unreadCount : 0,
+    reviewUrl: storeReviewUrl(ctx, hostHint)
+  };
+}
+async function getFeedback(ctx, id, hostHint) {
+  if (!TICKET_ID.test(id))
+    throw new FeedbackServiceError(404, "Feedback ticket not found.");
+  const origin = billingOrigin(ctx.kit, ctx.getOrigin());
+  const headers = await feedbackHeaders(ctx, origin, hostHint);
+  const res = await fetch(`${origin}/billing/v1/feedback/${encodeURIComponent(id)}`, {
+    headers,
+    redirect: "error",
+    signal: AbortSignal.timeout(8e3)
+  });
+  return normalizeTicket(await parseFeedbackResponse(res, "Unable to load feedback thread."));
+}
+async function submitFeedback(ctx, input2, hostHint) {
+  const origin = billingOrigin(ctx.kit, ctx.getOrigin());
+  await (ctx.trial ??= startTrial(ctx));
+  const headers = await feedbackHeaders(ctx, origin, hostHint);
+  const payload = {
+    product: ctx.kit.config.id,
+    category: input2.category ?? "bug",
+    content: typeof input2.content === "string" ? input2.content : "",
+    ...typeof input2.contact === "string" && input2.contact.trim() && { contact: input2.contact.trim() },
+    tier: usageTier(ctx),
+    ...Array.isArray(input2.images) && input2.images.length > 0 && {
+      images: input2.images.map((img) => ({ data: img.data, ...img.mimeType && { mimeType: img.mimeType } }))
+    }
+  };
+  const res = await fetch(origin + api2("/billing/v1/feedback"), {
+    method: "POST",
+    headers: { ...headers, "content-type": "application/json" },
+    redirect: "error",
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(2e4)
+  });
+  const created = normalizeTicket(await parseFeedbackResponse(res, "Unable to submit feedback."));
+  await markFeedbackSubmitted(ctx.kit);
+  return created;
+}
+async function replyFeedback(ctx, id, input2, hostHint) {
+  if (!TICKET_ID.test(id))
+    throw new FeedbackServiceError(404, "Feedback ticket not found.");
+  const origin = billingOrigin(ctx.kit, ctx.getOrigin());
+  const headers = await feedbackHeaders(ctx, origin, hostHint);
+  const payload = {
+    content: typeof input2.content === "string" ? input2.content : "",
+    ...Array.isArray(input2.images) && input2.images.length > 0 && {
+      images: input2.images.map((img) => ({ data: img.data, ...img.mimeType && { mimeType: img.mimeType } }))
+    }
+  };
+  const res = await fetch(`${origin}/billing/v1/feedback/${encodeURIComponent(id)}/messages`, {
+    method: "POST",
+    headers: { ...headers, "content-type": "application/json" },
+    redirect: "error",
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(2e4)
+  });
+  return normalizeTicket(await parseFeedbackResponse(res, "Unable to send reply."));
+}
+
+// ../../packages/kit-node/dist/license/kit.js
+function createLicenseKit(config3) {
+  const kit = {
+    config: { localeHeader: "x-yunfan-locale", pendingTokenHeaders: ["x-yunfan-pending-token"], ...config3 },
+    review: config3.review,
+    cachedOsLocale: void 0
+  };
+  function licenseService(storage, getOrigin, { loginOnly = false, host: defaultHost = "", waitPollMs = WAIT_FAST_MS, reviewPrompt = true, noTrial = false, codeOnlyEmail = false, appleIap } = {}) {
+    const ctx = createServiceContext(kit, storage, getOrigin, {
+      loginOnly,
+      host: defaultHost,
+      waitPollMs,
+      reviewPrompt,
+      noTrial,
+      codeOnlyEmail,
+      appleIap
+    });
+    return {
+      async state(options) {
+        await (ctx.trial ??= startTrial(ctx));
+        const interval = !ctx.current.pro && Date.now() < ctx.fastPollUntil ? 2e3 : 6e4;
+        if (await sessionChangedElsewhere(ctx)) {
+          ctx.lastCheck = 0;
+          ctx.retryAfter = 0;
+        }
+        if (Date.now() - ctx.lastCheck >= interval && Date.now() >= ctx.retryAfter)
+          await refresh(ctx);
+        await parkUnpaidSession(ctx);
+        await ctx.reviewCounting;
+        if (options?.forUi && ctx.reviewDue && hasAccess(ctx.current)) {
+          ctx.reviewDue = false;
+          const usage = await readReviewUsage(kit).catch(() => void 0);
+          if (usage && !usage.done) {
+            await writeReviewUsage(kit, { ...usage, done: true }).catch(() => {
+            });
+            return { ...ctx.current, reviewPrompt: true };
+          }
+        }
+        return ctx.current;
+      },
+      connect: (mode, localeHint) => connect2(ctx, mode, localeHint),
+      orderPro: (localeHint) => orderPro(ctx, localeHint),
+      sendPhoneCode: (phone, localeHint) => sendPhoneCode(ctx, phone, localeHint),
+      signInByPhone: (phone, code, localeHint) => signInByPhone(ctx, phone, code, localeHint),
+      ...appleIap && {
+        syncApplePurchase: (tx) => syncApplePurchase(ctx, tx),
+        revokeApplePurchase: (tx) => revokeApplePurchase(ctx, tx)
+      },
+      cancelSubscription: () => cancelSubscription(ctx),
+      deactivate: () => deactivate(ctx),
+      trialStartedNow: () => ctx.trialStartedNow === true,
+      onChange(listener) {
+        ctx.listeners.add(listener);
+        return () => ctx.listeners.delete(listener);
+      },
+      track: (event, count, hostHint) => track(ctx, event, count, hostHint),
+      flushTelemetry: () => flushTelemetry(ctx),
+      listFeedback: (hostHint, live) => listFeedback(ctx, hostHint, live),
+      getFeedback: (id, hostHint) => getFeedback(ctx, id, hostHint),
+      submitFeedback: (input2, hostHint) => submitFeedback(ctx, input2, hostHint),
+      replyFeedback: (id, input2, hostHint) => replyFeedback(ctx, id, input2, hostHint),
+      storeReviewUrl: (hostHint) => storeReviewUrl(ctx, hostHint),
+      dispose() {
+        ctx.disposed = true;
+        clearWaiting(ctx);
+        clearTimeout(ctx.trialTimer);
+        clearTimeout(ctx.timer);
+        clearTimeout(ctx.telemetryTimer);
+        ctx.pendingEvents.clear();
+        ctx.listeners.clear();
+      }
+    };
+  }
+  return {
+    licenseService,
+    fileSessionStorage: (path) => fileSessionStorage(kit, path),
+    resolveOsLocale: (probe) => resolveOsLocale(kit, probe),
+    detectOsLocale: () => detectOsLocale(kit)
+  };
+}
+
 // ../../packages/kit-node/dist/account-routes.js
 var DEFAULT_MAX_BODY = 64 * 1024;
+var FEEDBACK_MAX_BODY = 3 * 1024 * 1024;
 var LOOPBACK_HOST = /^(?:127\.0\.0\.1|localhost|\[::1\])(?::[0-9]+)?$/;
 var HINT = /^[A-Za-z0-9._-]{1,64}$/;
 var TRACK_EVENT = /^[a-z][a-z0-9_]{0,39}$/;
 var PROMO_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+var FEEDBACK_ITEM_GET = /^feedback\/(fb_[0-9a-f]{24,32})$/;
+var FEEDBACK_ITEM_REPLY = /^feedback\/(fb_[0-9a-f]{24,32})\/messages$/;
+var FEEDBACK_CATEGORIES = /* @__PURE__ */ new Set(["bug", "feature", "billing", "ux", "other"]);
 var PROMO_EVENTS = /* @__PURE__ */ new Set(["shown", "clicked", "dismissed", "dismissed_app", "opted_out"]);
-var GET_PATHS = /* @__PURE__ */ new Set(["state", "events"]);
-var POST_PATHS = /* @__PURE__ */ new Set(["checkout", "order-pro", "phone-send", "phone-verify", "signout", "track"]);
+var GET_PATHS = /* @__PURE__ */ new Set(["state", "events", "feedback", "feedback-thread"]);
+var POST_PATHS = /* @__PURE__ */ new Set(["checkout", "order-pro", "phone-send", "phone-verify", "signout", "subscription-cancel", "track", "feedback", "feedback-reply", "review-open"]);
 var PROMO_PATHS = /* @__PURE__ */ new Set(["promo", "promo-event", "promo-off"]);
 var Refusal = class extends Error {
   status;
@@ -10672,6 +10957,7 @@ function stateFields(state) {
     ...typeof state.account === "string" && { account: state.account },
     ...typeof state.lastSignIn === "string" && { lastSignIn: state.lastSignIn },
     ...state.signInAgain === true && { signInAgain: true },
+    ...typeof state.expiresAt === "number" && Number.isFinite(state.expiresAt) && { expiresAt: state.expiresAt, renews: state.renews === true, ...state.trial === true && { trial: true } },
     ...state.reviewPrompt === true && { reviewPrompt: true },
     ...(opens > 0 || edits > 0) && { usage: { opens, edits } }
   };
@@ -10679,6 +10965,19 @@ function stateFields(state) {
 var text2 = (value) => typeof value === "string" ? value : "";
 var hint = (value) => value && HINT.test(value) ? value : void 0;
 var formOf = (value) => value === "inline" ? "inline" : "popup";
+function parseFeedbackAttachments(raw) {
+  if (raw === void 0)
+    return void 0;
+  if (!Array.isArray(raw) || raw.length > 4)
+    throw new Refusal(400, "At most 4 images may be attached.");
+  return raw.map((item) => {
+    if (!item || typeof item !== "object" || typeof item.data !== "string") {
+      throw new Refusal(400, "Invalid image attachment.");
+    }
+    const mime = item.mimeType;
+    return { data: item.data, ...typeof mime === "string" && mime && { mimeType: mime } };
+  });
+}
 function send(res, status, body, extra = {}) {
   if (res.headersSent) {
     res.end();
@@ -10830,6 +11129,13 @@ data: ${JSON.stringify(shown)}
         const answer = result.ok ? { ok: true, value: await present(result.value, binding, request) } : { ok: false, reason: result.reason };
         return { result: answer };
       }
+      case "subscription-cancel": {
+        const license = service(binding);
+        if (typeof license.cancelSubscription !== "function")
+          throw new Refusal(501, "not supported", { error: "not supported" });
+        const result = await license.cancelSubscription();
+        return { result: result.ok ? { ok: true, value: await present(result.value, binding, request) } : result };
+      }
       case "signout": {
         const license = service(binding);
         await license.deactivate();
@@ -10840,6 +11146,36 @@ data: ${JSON.stringify(shown)}
         if (TRACK_EVENT.test(event) && options.trackingAllowed?.(binding, request) !== false)
           binding.service?.track?.(event);
         return {};
+      }
+      case "review-open": {
+        const license = service(binding);
+        if (typeof license.storeReviewUrl !== "function")
+          throw new Refusal(501, "not supported", { error: "not supported", fallback: true });
+        const url2 = license.storeReviewUrl(binding.host);
+        let opened = false;
+        if (body.open === true && options.openUrl && /^https:\/\//i.test(url2)) {
+          try {
+            await options.openUrl(url2);
+            opened = true;
+          } catch {
+          }
+        }
+        return { url: url2, ...opened && { opened: true } };
+      }
+      case "feedback": {
+        const license = service(binding);
+        if (typeof license.submitFeedback !== "function")
+          throw new Refusal(501, "not supported", { error: "not supported", fallback: true });
+        const rawCat = text2(body.category).trim().toLowerCase();
+        const category = rawCat && FEEDBACK_CATEGORIES.has(rawCat) ? rawCat : "bug";
+        const images = parseFeedbackAttachments(body.images);
+        const ticket = await license.submitFeedback({
+          category,
+          content: text2(body.content),
+          ...typeof body.contact === "string" && { contact: body.contact },
+          ...images && { images }
+        }, binding.host);
+        return { ticket };
       }
       case "promo": {
         const placement = typeof body.placement === "string" ? body.placement : promo.placements[0];
@@ -10882,13 +11218,18 @@ data: ${JSON.stringify(shown)}
         if (host === void 0)
           throw new Refusal(403, "forbidden");
         const path = url2.pathname.slice(prefix.length);
-        const method = GET_PATHS.has(path) ? "GET" : POST_PATHS.has(path) || promo && PROMO_PATHS.has(path) ? "POST" : void 0;
-        if (!method)
+        const fbGetMatch = FEEDBACK_ITEM_GET.exec(path);
+        const fbReplyMatch = FEEDBACK_ITEM_REPLY.exec(path);
+        const canGet = GET_PATHS.has(path) || Boolean(fbGetMatch);
+        const canPost = POST_PATHS.has(path) || Boolean(fbReplyMatch) || Boolean(promo && PROMO_PATHS.has(path));
+        if (!canGet && !canPost)
           throw new Refusal(404, "not found");
-        if (req.method !== method) {
-          send(res, 405, { error: "method not allowed" }, { allow: method });
+        if (req.method === "GET" && !canGet || req.method === "POST" && !canPost || req.method !== "GET" && req.method !== "POST") {
+          const allow = canGet && canPost ? "GET, POST" : canGet ? "GET" : "POST";
+          send(res, 405, { error: "method not allowed" }, { allow });
           return true;
         }
+        const method = req.method;
         if (!fromOwnPage2(req, host, method === "POST"))
           throw new Refusal(403, "forbidden");
         if (options.authorize && !await options.authorize(req, url2))
@@ -10899,7 +11240,9 @@ data: ${JSON.stringify(shown)}
           ...hint(url2.searchParams.get("host")) && { host: hint(url2.searchParams.get("host")) },
           ...hint(url2.searchParams.get("account")) && { account: hint(url2.searchParams.get("account")) }
         };
-        const body = method === "POST" ? await readBody(req, maxBody) : {};
+        const isFeedbackUpload = path === "feedback" || path === "feedback-reply" || Boolean(fbReplyMatch);
+        const bodyLimit = isFeedbackUpload ? Math.max(maxBody, FEEDBACK_MAX_BODY) : maxBody;
+        const body = method === "POST" ? await readBody(req, bodyLimit) : {};
         const binding = await options.resolve(request);
         if (path === "events") {
           openStream(request, res, binding);
@@ -10910,10 +11253,42 @@ data: ${JSON.stringify(shown)}
           send(res, 200, await present(state, binding, request));
           return true;
         }
+        if (path === "feedback" && method === "GET") {
+          if (!binding.service || typeof binding.service.listFeedback !== "function") {
+            send(res, 200, { items: [], unreadCount: 0 });
+            return true;
+          }
+          const live = url2.searchParams.get("live") === "1";
+          send(res, 200, await binding.service.listFeedback(binding.host, live));
+          return true;
+        }
+        if (fbGetMatch || path === "feedback-thread") {
+          const license = service(binding);
+          if (typeof license.getFeedback !== "function")
+            throw new Refusal(501, "not supported", { error: "not supported", fallback: true });
+          const ticketId = fbGetMatch ? fbGetMatch[1] : text2(url2.searchParams.get("id"));
+          send(res, 200, { ticket: await license.getFeedback(ticketId, binding.host) });
+          return true;
+        }
+        if (fbReplyMatch || path === "feedback-reply") {
+          const license = service(binding);
+          if (typeof license.replyFeedback !== "function")
+            throw new Refusal(501, "not supported", { error: "not supported", fallback: true });
+          const ticketId = fbReplyMatch ? fbReplyMatch[1] : text2(body.id);
+          const images = parseFeedbackAttachments(body.images);
+          const ticket = await license.replyFeedback(ticketId, {
+            content: text2(body.content),
+            ...images && { images }
+          }, binding.host);
+          send(res, 200, { ticket });
+          return true;
+        }
         send(res, 200, await post(path, body, binding, request));
       } catch (error62) {
         if (error62 instanceof Refusal) {
           send(res, error62.status, error62.body ?? { error: error62.message }, error62.status === 413 ? { connection: "close" } : {});
+        } else if (error62 instanceof FeedbackServiceError) {
+          send(res, error62.status, { error: error62.message });
         } else {
           send(res, 500, { error: error62 instanceof Error ? error62.message : String(error62) });
         }
@@ -10935,6 +11310,64 @@ var import_node_fs11 = require("node:fs");
 var import_node_os5 = require("node:os");
 var import_node_path13 = require("node:path");
 
+// ../../packages/kit-node/dist/demo.js
+var import_node_crypto3 = require("node:crypto");
+function canonical(value) {
+  if (typeof value === "string")
+    return value.replace(/\r\n?/g, "\n");
+  if (Array.isArray(value))
+    return value.map((item) => item === void 0 ? null : canonical(item));
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const key of Object.keys(value).sort()) {
+      const item = value[key];
+      if (item !== void 0)
+        out[key] = canonical(item);
+    }
+    return out;
+  }
+  return value;
+}
+function canonicalDemoJson(value) {
+  return JSON.stringify(canonical(value)) ?? "null";
+}
+function builtInDemos(demos, options = {}) {
+  const normalize = options.normalize ?? ((input2) => input2);
+  const digestOf = (input2) => (0, import_node_crypto3.createHash)("sha256").update(canonicalDemoJson(normalize(input2)), "utf8").digest();
+  const held = /* @__PURE__ */ new Map();
+  for (const [id, input2] of Object.entries(demos)) {
+    held.set(id, { json: JSON.stringify(input2), digest: digestOf(input2) });
+  }
+  const has = (id) => typeof id === "string" && held.has(id);
+  return {
+    ids: [...held.keys()],
+    has,
+    get(id) {
+      return has(id) ? JSON.parse(held.get(id).json) : void 0;
+    },
+    match(input2) {
+      if (input2 === void 0 || input2 === null)
+        return void 0;
+      let digest;
+      try {
+        digest = digestOf(input2);
+      } catch {
+        return void 0;
+      }
+      for (const [id, demo] of held) {
+        if ((0, import_node_crypto3.timingSafeEqual)(digest, demo.digest))
+          return id;
+      }
+      return void 0;
+    }
+  };
+}
+async function demoAccess(isDemo, allowed) {
+  if (await allowed())
+    return "pro";
+  return isDemo ? "demo" : "refused";
+}
+
 // src/product.ts
 var import_node_os6 = require("node:os");
 var import_node_path14 = require("node:path");
@@ -10942,7 +11375,7 @@ var import_node_path14 = require("node:path");
 // package.json
 var package_default = {
   name: "pactpulse",
-  version: "0.1.1",
+  version: "0.1.2",
   private: true,
   type: "module",
   description: "Local-first API client, 3-way OpenAPI 3.x contract drift detector (Backend \u2194 OpenAPI \u2194 Frontend), .http/SSE runner with secret masking, and deterministic 127.0.0.1 mock server for Cursor, Claude Code, Codex, VS Code & dsh.",
@@ -10991,7 +11424,7 @@ var product_default = {
   homeDir: ".pactpulse",
   generated: "src/product.generated.ts",
   productId: "pactpulse-pro",
-  trialDays: 7
+  trialDays: 0
 };
 
 // src/product.generated.ts
@@ -11000,9 +11433,12 @@ var PRODUCT_CONFIG = {
   entitlement: "pactpulse.pro",
   appName: "PactPulse",
   homeDir: ".pactpulse",
-  trialDays: 7
+  trialDays: 0,
+  billingPeriod: "month",
+  cardBillingPeriod: "year",
+  subscriptionTrialDays: 7
 };
-var PRICE = { zh: "\xA549.9", en: "$24.9", fen: 4990, cents: 2490 };
+var PRICE = { zh: "\xA53.9", en: "$19.9", fen: 390, cents: 1990 };
 
 // src/product.ts
 var config = PRODUCT_CONFIG;
@@ -40606,7 +41042,14 @@ var StdioServerTransport = class {
   }
 };
 
+// src/work.ts
+var import_node_path19 = require("node:path");
+
 // src/core/index.ts
+var import_node_fs15 = require("node:fs");
+var import_node_path18 = require("node:path");
+
+// src/core/history.ts
 var import_node_fs14 = require("node:fs");
 var import_node_path17 = require("node:path");
 
@@ -41198,8 +41641,11 @@ function scanRepository(repoRoot) {
 // src/core/http-client.ts
 var SECRET_HEADER_RE = /^(authorization|proxy-authorization|x-api-key|api-key|x-auth-token|x-access-token|cookie|set-cookie)$/i;
 var LOOPBACK_HOSTNAMES = /* @__PURE__ */ new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
+function isSecretName(name) {
+  return /(?:password|passwd|pwd|secret|token|api[-_.]?key|authorization|cookie|private[-_]?key|credential|session[-_]?id|signature)s?$/i.test(name) && !/tokens$/i.test(name);
+}
 function maskSecretHeaderValue(name, value) {
-  if (!SECRET_HEADER_RE.test(name)) return value;
+  if (!SECRET_HEADER_RE.test(name) && !/(?:^|-)(?:token|secret|api-?key|password)$/i.test(name)) return value;
   const trimmed = value.trim();
   const bearer = /^(Bearer|Basic|Token)\s+.+$/i.exec(trimmed);
   if (bearer) return `${bearer[1]} ****`;
@@ -41318,13 +41764,18 @@ function parseSseBlock(block, index, elapsedMs) {
 }
 var HttpRequestError = class extends Error {
   status;
-  constructor(message, status) {
+  /** 页面按它挑中英文说明。 */
+  code;
+  detail;
+  constructor(message, status, code, detail = "") {
     super(message);
     this.name = "HttpRequestError";
     this.status = status;
+    this.code = code;
+    this.detail = detail;
   }
 };
-async function executeHttpRequest(options) {
+async function executeHttpRequest(options, onSent) {
   let method = toHttpMethod(options.method);
   let url2 = options.url ?? "";
   let headers = { ...options.headers ?? {} };
@@ -41332,7 +41783,7 @@ async function executeHttpRequest(options) {
   if (options.rawHttp?.trim()) {
     const parsedList = parseHttpRequests(options.rawHttp, options.variables);
     if (parsedList.length === 0) {
-      throw new HttpRequestError("No valid HTTP request found in .http content. Start with a request line such as `GET http://127.0.0.1:3000/health`.", 400);
+      throw new HttpRequestError("No valid HTTP request found in .http content. Start with a request line such as `GET http://127.0.0.1:3000/health`.", 400, "badRequestText");
     }
     const picked = parsedList[Math.max(0, Math.min(options.requestIndex ?? 0, parsedList.length - 1))];
     method = picked.method;
@@ -41343,20 +41794,24 @@ async function executeHttpRequest(options) {
     url2 = substituteVars(url2, options.variables);
     if (body !== void 0) body = substituteVars(body, options.variables);
   }
-  if (!url2) throw new HttpRequestError("Request URL is required.", 400);
+  if (!url2) throw new HttpRequestError("Request URL is required.", 400, "badRequestText");
   let parsedUrl;
   try {
     parsedUrl = new URL(url2);
   } catch {
-    throw new HttpRequestError(`Invalid request URL: ${url2}`, 400);
+    throw new HttpRequestError(`Invalid request URL: ${url2}`, 400, "badUrl", url2);
   }
   if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
-    throw new HttpRequestError(`Unsupported URL protocol "${parsedUrl.protocol}". Use http:// or https://.`, 400);
+    throw new HttpRequestError(`Unsupported URL protocol "${parsedUrl.protocol}". Use http:// or https://.`, 400, "protocol", parsedUrl.protocol);
   }
   if (options.allowLoopbackOnly && !isLoopbackUrl(parsedUrl.href)) {
-    throw new HttpRequestError(`Blocked non-loopback target "${parsedUrl.hostname}" when allowLoopbackOnly is enabled.`, 400);
+    throw new HttpRequestError(`Blocked non-loopback target "${parsedUrl.hostname}" when allowLoopbackOnly is enabled.`, 400, "blocked", parsedUrl.hostname);
   }
   const maskedRequestHeaders = maskHeaders(headers);
+  const done = (result, rawResponseHeaders) => {
+    onSent?.({ headers, responseHeaders: rawResponseHeaders, ...body !== void 0 && { body }, ...options.variables && { variables: options.variables } }, result);
+    return result;
+  };
   const timeoutMs = Math.max(200, Math.min(options.timeoutMs ?? 1e4, 6e4));
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -41374,7 +41829,7 @@ async function executeHttpRequest(options) {
     } catch (error62) {
       const cause = error62?.cause;
       const why = controller.signal.aborted ? `timed out after ${timeoutMs} ms` : cause?.code ?? cause?.message ?? (error62 instanceof Error ? error62.message : String(error62));
-      throw new HttpRequestError(`Could not reach ${parsedUrl.host}: ${why}`, 502);
+      throw new HttpRequestError(`Could not reach ${parsedUrl.host}: ${why}`, 502, "unreachable", `${parsedUrl.host} (${why})`);
     }
     const rawRespHeaders = {};
     res.headers.forEach((v, k) => {
@@ -41390,8 +41845,8 @@ async function executeHttpRequest(options) {
       const rawChunks = [];
       let buffer = "";
       while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
+        const { done: done2, value } = await reader.read();
+        if (done2) break;
         const text3 = decoder.decode(value, { stream: true });
         rawChunks.push(text3);
         buffer += text3;
@@ -41408,7 +41863,7 @@ async function executeHttpRequest(options) {
         if (ev) events.push(ev);
       }
       const latencyMs2 = Math.max(0, Math.round(performance.now() - started));
-      return {
+      return done({
         method,
         url: parsedUrl.href,
         status: res.status,
@@ -41419,11 +41874,11 @@ async function executeHttpRequest(options) {
         isSse: true,
         body: rawChunks.join(""),
         sseEvents: events
-      };
+      }, rawRespHeaders);
     }
     const respBody = await res.text();
     const latencyMs = Math.max(0, Math.round(performance.now() - started));
-    return {
+    return done({
       method,
       url: parsedUrl.href,
       status: res.status,
@@ -41433,10 +41888,138 @@ async function executeHttpRequest(options) {
       responseHeaders,
       isSse: false,
       body: respBody
-    };
+    }, rawRespHeaders);
   } finally {
     clearTimeout(timer);
   }
+}
+
+// src/core/history.ts
+var MAX_ENTRIES = 100;
+var MAX_BODY_CHARS = 128 * 1024;
+var MASK = "****";
+var TOKEN_SHAPES = /\b(?:sk|pk|rk)[-_](?:live|test|proj)?[-_]?[A-Za-z0-9_-]{8,}|\bgh[pousr]_[A-Za-z0-9]{20,}|\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]+/g;
+function maskJson(value, secrets, secretKey = false) {
+  if (Array.isArray(value)) return value.map((item) => maskJson(item, secrets, secretKey));
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, maskJson(v, secrets, secretKey || isSecretName(k))]));
+  }
+  if (!secretKey || value === null || typeof value === "boolean") return value;
+  secrets.add(String(value));
+  return MASK;
+}
+function maskPairs(text3, secrets) {
+  return text3.replace(/(^|[?&\s])([A-Za-z0-9_.[\]-]+)=([^&#\s"']+)/g, (full, lead, name, value) => {
+    if (!isSecretName(name)) return full;
+    secrets.add(value);
+    secrets.add(safeDecode3(value));
+    return `${lead}${name}=${MASK}`;
+  });
+}
+function safeDecode3(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+function maskBody(body, secrets) {
+  try {
+    const parsed = JSON.parse(body);
+    if (parsed && typeof parsed === "object") return JSON.stringify(maskJson(parsed, secrets));
+  } catch {
+  }
+  return maskPairs(body, secrets).replace(/("([A-Za-z0-9_.-]+)"\s*:\s*")([^"]*)"/g, (full, head, name, value) => {
+    if (!isSecretName(name)) return full;
+    secrets.add(value);
+    return `${head}${MASK}"`;
+  });
+}
+function collectHeaderSecrets(headers, secrets) {
+  for (const [name, value] of Object.entries(headers)) {
+    if (maskHeaders({ [name]: value })[name] === value) continue;
+    const bare = value.trim().replace(/^(?:Bearer|Basic|Token)\s+/i, "");
+    secrets.add(bare);
+    if (/cookie$/i.test(name)) {
+      for (const part of bare.split(";")) {
+        const eq = part.indexOf("=");
+        if (eq > 0) secrets.add(part.slice(eq + 1).trim());
+      }
+    }
+  }
+}
+function buildHistoryEntry(sent, result, id, at) {
+  const secrets = /* @__PURE__ */ new Set();
+  collectHeaderSecrets(sent.headers, secrets);
+  collectHeaderSecrets(sent.responseHeaders, secrets);
+  for (const [name, value] of Object.entries(sent.variables ?? {})) if (isSecretName(name)) secrets.add(value);
+  const url2 = new URL(result.url);
+  if (url2.password) secrets.add(safeDecode3(url2.password));
+  if (url2.username || url2.password) {
+    url2.username = "";
+    url2.password = "";
+  }
+  const maskedUrl = maskPairs(url2.href, secrets);
+  const requestBody = sent.body === void 0 ? void 0 : maskBody(sent.body, secrets);
+  const responseBody = result.isSse ? result.body.replace(/^(data: ?)(.*)$/gm, (_m, head, data) => head + maskBody(data, secrets)) : maskBody(result.body, secrets);
+  const literal2 = [...secrets].filter((s) => s.length >= 4 && s !== MASK).sort((a, b) => b.length - a.length);
+  const scrub = (text3) => literal2.reduce((out, secret) => out.split(secret).join(MASK), text3).replace(TOKEN_SHAPES, MASK);
+  const truncated = responseBody.length > MAX_BODY_CHARS;
+  return {
+    id,
+    at,
+    method: result.method,
+    url: scrub(maskedUrl),
+    requestHeaders: Object.fromEntries(Object.entries(maskHeaders(sent.headers)).map(([k, v]) => [k, scrub(v)])),
+    ...requestBody !== void 0 && { requestBody: scrub(requestBody).slice(0, MAX_BODY_CHARS) },
+    status: result.status,
+    statusText: result.statusText,
+    latencyMs: result.latencyMs,
+    contentType: result.responseHeaders["content-type"] ?? "text/plain",
+    responseBody: scrub(responseBody).slice(0, MAX_BODY_CHARS),
+    ...truncated && { truncated: true }
+  };
+}
+function createRequestHistory(file2) {
+  const list2 = () => {
+    try {
+      const data = JSON.parse((0, import_node_fs14.readFileSync)(file2, "utf8"));
+      return Array.isArray(data) ? data : [];
+    } catch {
+      return [];
+    }
+  };
+  return {
+    list: list2,
+    add(sent, result) {
+      try {
+        const entry2 = buildHistoryEntry(sent, result, `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, (/* @__PURE__ */ new Date()).toISOString());
+        (0, import_node_fs14.mkdirSync)((0, import_node_path17.dirname)(file2), { recursive: true });
+        const tmp = `${file2}.${process.pid}.tmp`;
+        (0, import_node_fs14.writeFileSync)(tmp, JSON.stringify([entry2, ...list2()].slice(0, MAX_ENTRIES)), { mode: 384 });
+        (0, import_node_fs14.renameSync)(tmp, file2);
+        (0, import_node_fs14.chmodSync)(file2, 384);
+        return entry2;
+      } catch {
+        return void 0;
+      }
+    },
+    clear() {
+      (0, import_node_fs14.rmSync)(file2, { force: true });
+    }
+  };
+}
+function recordedRoute(entry2) {
+  const path = normalizeApiPath(new URL(entry2.url).pathname);
+  return {
+    method: toHttpMethod(entry2.method),
+    path,
+    normalizedPath: path,
+    status: entry2.status,
+    contentType: entry2.contentType.split(";")[0].trim() || "text/plain",
+    responseBody: entry2.responseBody,
+    recorded: true
+  };
 }
 
 // src/core/mock-server.ts
@@ -42309,7 +42892,19 @@ var LocalMockServer = class {
   server;
   boundPort;
   boundUrl;
-  compiledRoutes = [];
+  specRoutes = [];
+  recorded = /* @__PURE__ */ new Map();
+  source;
+  /** 录制的真实响应排在规范路由前面，同一方法和路径以录制的为准。 */
+  get compiledRoutes() {
+    const recorded = [...this.recorded.values()];
+    return [...recorded, ...this.specRoutes.filter((r) => !this.recorded.has(`${r.method} ${r.normalizedPath}`))];
+  }
+  /** 加进录到的响应；服务在跑时立即生效，地址不变。 */
+  record(routes) {
+    for (const route of routes) this.recorded.set(`${route.method} ${route.normalizedPath}`, route);
+    this.source ??= "recorded";
+  }
   routes() {
     return this.compiledRoutes;
   }
@@ -42319,7 +42914,8 @@ var LocalMockServer = class {
       ...this.boundUrl && { url: this.boundUrl },
       ...this.boundPort !== void 0 && { port: this.boundPort },
       routeCount: this.compiledRoutes.length,
-      routes: this.compiledRoutes.map((r) => ({ method: r.method, path: r.normalizedPath, status: r.status }))
+      routes: this.compiledRoutes.map((r) => ({ method: r.method, path: r.normalizedPath, status: r.status, ...r.recorded && { recorded: true } })),
+      ...this.source && this.compiledRoutes.length > 0 && { source: this.source }
     };
   }
   preview(method, path, statusCode) {
@@ -42343,17 +42939,20 @@ var LocalMockServer = class {
   }
   loadSpec(options) {
     if (options.routes) {
-      this.compiledRoutes = options.routes;
+      this.specRoutes = options.routes;
     } else if (options.openApiSpec) {
-      this.compiledRoutes = compileMockRoutes(options.openApiSpec);
+      this.specRoutes = compileMockRoutes(options.openApiSpec);
     } else if (options.openApiText) {
-      this.compiledRoutes = compileMockRoutes(parseOpenApiSpec(options.openApiText));
+      this.specRoutes = compileMockRoutes(parseOpenApiSpec(options.openApiText));
     }
+    this.source = options.source;
     return this.compiledRoutes;
   }
   async start(options) {
     await this.stop();
+    this.specRoutes = [];
     this.loadSpec(options);
+    this.record(options.recorded ?? []);
     const server = (0, import_node_http.createServer)((req, res) => {
       const reqUrl = new URL(req.url ?? "/", "http://127.0.0.1");
       const method = toHttpMethod(req.method);
@@ -42369,6 +42968,11 @@ var LocalMockServer = class {
       const status = resolved?.status ?? matched.status;
       const contentType = resolved?.contentType ?? matched.contentType;
       const body = resolved?.body ?? matched.responseBody;
+      if (matched.recorded && overrideNum === void 0) {
+        res.writeHead(status, { "content-type": `${contentType}; charset=utf-8`, "cache-control": "no-store", "x-pactpulse-mock": "recorded" });
+        res.end(String(body));
+        return;
+      }
       if (contentType.includes("text/event-stream")) {
         res.writeHead(status, {
           "content-type": "text/event-stream; charset=utf-8",
@@ -42404,6 +43008,7 @@ data: ${typeof ev === "string" ? ev : JSON.stringify(ev)}
     return this.status();
   }
   async stop() {
+    this.recorded.clear();
     if (!this.server) return this.status();
     const srv = this.server;
     this.server = void 0;
@@ -42612,15 +43217,27 @@ Accept: text/event-stream
 `
 };
 var InputError = class extends Error {
-  constructor(message) {
+  /** 页面按它挑中英文说明。 */
+  code;
+  detail;
+  constructor(message, code, detail = "") {
     super(message);
     this.name = "InputError";
+    this.code = code;
+    this.detail = detail;
   }
 };
+function parseSpec(text3, file2) {
+  try {
+    return parseOpenApiSpec(text3, file2);
+  } catch (error62) {
+    throw new InputError(`Could not read ${file2} as an OpenAPI 3.x JSON or YAML file: ${error62 instanceof Error ? error62.message : String(error62)}`, "badSpec", file2);
+  }
+}
 function assertRepoDir(repoPath) {
-  const stat2 = (0, import_node_fs14.statSync)(repoPath, { throwIfNoEntry: false });
-  if (!stat2) throw new InputError(`Repository path does not exist: ${repoPath}`);
-  if (!stat2.isDirectory()) throw new InputError(`Repository path is not a directory: ${repoPath}`);
+  const stat2 = (0, import_node_fs15.statSync)(repoPath, { throwIfNoEntry: false });
+  if (!stat2) throw new InputError(`Repository path does not exist: ${repoPath}`, "repoMissing", repoPath);
+  if (!stat2.isDirectory()) throw new InputError(`Repository path is not a directory: ${repoPath}`, "repoNotDir", repoPath);
 }
 function runScan(options) {
   if (options.demo) {
@@ -42649,24 +43266,24 @@ function resolveOpenApiInput(options) {
     return {
       text: options.openApiText,
       file: options.openApiPath ?? "inline-openapi",
-      spec: parseOpenApiSpec(options.openApiText, options.openApiPath ?? "inline-openapi")
+      spec: parseSpec(options.openApiText, options.openApiPath ?? "inline-openapi")
     };
   }
   if (options.openApiPath) {
-    const candidate = options.repoPath ? (0, import_node_path17.resolve)(options.repoPath, options.openApiPath) : options.openApiPath;
-    if (!(0, import_node_fs14.existsSync)(candidate)) throw new InputError(`OpenAPI spec not found: ${candidate}`);
-    const text3 = (0, import_node_fs14.readFileSync)(candidate, "utf8");
-    return { text: text3, file: candidate, spec: parseOpenApiSpec(text3, candidate) };
+    const candidate = options.repoPath ? (0, import_node_path18.resolve)(options.repoPath, options.openApiPath) : options.openApiPath;
+    if (!(0, import_node_fs15.existsSync)(candidate)) throw new InputError(`OpenAPI spec not found: ${candidate}`, "specMissing", candidate);
+    const text3 = (0, import_node_fs15.readFileSync)(candidate, "utf8");
+    return { text: text3, file: candidate, spec: parseSpec(text3, candidate) };
   }
   if (options.repoPath) {
     assertRepoDir(options.repoPath);
     const scan = scanRepository(options.repoPath);
     const firstSpec = scan.openApiSpecs[0];
     if (firstSpec) {
-      const full = (0, import_node_path17.join)(options.repoPath, firstSpec);
-      if ((0, import_node_fs14.existsSync)(full)) {
-        const text3 = (0, import_node_fs14.readFileSync)(full, "utf8");
-        return { text: text3, file: firstSpec, spec: parseOpenApiSpec(text3, firstSpec) };
+      const full = (0, import_node_path18.join)(options.repoPath, firstSpec);
+      if ((0, import_node_fs15.existsSync)(full)) {
+        const text3 = (0, import_node_fs15.readFileSync)(full, "utf8");
+        return { text: text3, file: firstSpec, spec: parseSpec(text3, firstSpec) };
       }
     }
   }
@@ -42688,18 +43305,58 @@ function runDriftCheck(options) {
 }
 
 // src/work.ts
-var TrialExpired = class extends Error {
+var ProRequired = class extends Error {
   constructor() {
-    super("trialExpired");
-    this.name = "TrialExpired";
+    super("proRequired");
+    this.name = "ProRequired";
   }
 };
-var TRIAL_ENDED_MCP = "The PactPulse trial has ended. Tell the user that, and stop. Do not work around it.";
-function createPactPulse(account, host) {
+var SOLD_PRICE = PRODUCT.sold?.price;
+var SUBSCRIPTION_TRIAL_DAYS = PRODUCT.sold?.config.subscriptionTrialDays ?? 0;
+var PRO_OFFER = SOLD_PRICE ? `${SOLD_PRICE.zh} / month in mainland China, ${SOLD_PRICE.en} / year elsewhere` + (SUBSCRIPTION_TRIAL_DAYS > 0 ? `; new subscribers get a ${SUBSCRIPTION_TRIAL_DAYS}-day free trial and are not charged before it ends` : "") : "";
+var PRO_REQUIRED = `${PRODUCT.name} needs Pro${PRO_OFFER ? ` (${PRO_OFFER})` : ""}.`;
+var PRO_REQUIRED_ZH = SOLD_PRICE ? `${PRODUCT.name} \u9700\u8981\u5F00\u901A Pro\uFF08${SOLD_PRICE.zh} / \u6708${SUBSCRIPTION_TRIAL_DAYS > 0 ? `\uFF0C\u65B0\u7528\u6237\u514D\u8D39\u8BD5\u7528 ${SUBSCRIPTION_TRIAL_DAYS} \u5929` : ""}\uFF1B\u6D77\u5916 ${SOLD_PRICE.en} / \u5E74\uFF09\u3002` : `${PRODUCT.name} \u9700\u8981\u5F00\u901A Pro\u3002`;
+var PRO_REQUIRED_MCP = `${PRO_REQUIRED} Tell the user that, and stop. Do not work around it.`;
+function createDemo() {
+  return {
+    scan: () => runScan({ demo: true }),
+    drift: () => runDriftCheck({ demo: true }),
+    mockPreview(route) {
+      const mock = createMockServer();
+      mock.loadSpec({ openApiSpec: resolveOpenApiInput({ demo: true }).spec, source: "example" });
+      const status = mock.status();
+      const known = status.routes.find((r) => r.method === route?.method && r.path === route?.path);
+      const hit = known ? mock.preview(known.method, known.path) : mock.preview();
+      return {
+        action: "preview",
+        status,
+        preview: hit ? {
+          method: hit.route?.method ?? "GET",
+          path: hit.route?.normalizedPath ?? "/",
+          status: hit.status,
+          contentType: hit.contentType,
+          body: hit.body
+        } : null
+      };
+    }
+  };
+}
+function createPactPulse(account, host, product = PRODUCT) {
   const mockServer = createMockServer();
+  const history = () => createRequestHistory((0, import_node_path19.join)(productHome(product), "history.json"));
+  const recordings = (options) => {
+    if (!options.historyId && !options.recorded) return [];
+    const entries = history().list().filter((entry2) => !options.historyId || entry2.id === options.historyId);
+    const usable = entries.filter((entry2) => !entry2.truncated);
+    if (usable.length === 0) {
+      if (entries.length > 0) throw new InputError("The recorded response is too large to replay as a mock.", "tooLarge");
+      throw new InputError("No recorded response to use. Send a request first.", "noRecord");
+    }
+    return usable.reverse().map(recordedRoute);
+  };
   const ensure = async () => {
     if (account && !await account.allowed(host)) {
-      throw new TrialExpired();
+      throw new ProRequired();
     }
   };
   const track2 = (event, value = 1) => {
@@ -42710,6 +43367,7 @@ function createPactPulse(account, host) {
   };
   return {
     ensure,
+    demo: createDemo(),
     async scanEndpoints(options) {
       await ensure();
       const res = runScan(options);
@@ -42724,7 +43382,11 @@ function createPactPulse(account, host) {
     },
     async sendRequest(options) {
       await ensure();
-      const res = await executeHttpRequest(options);
+      let saved;
+      const res = await executeHttpRequest(options, (sent, result) => {
+        saved = history().add(sent, result);
+      });
+      if (saved) res.historyId = saved.id;
       track2("http_request", 1);
       return res;
     },
@@ -42737,18 +43399,30 @@ function createPactPulse(account, host) {
       if (action === "stop") {
         return { action, status: await mockServer.stop() };
       }
+      const recorded = recordings(options);
+      if (action === "start" && recorded.length > 0 && mockServer.status().running) {
+        mockServer.record(recorded);
+        return { action, status: mockServer.status() };
+      }
       const resolved = resolveOpenApiInput({
         ...options.openApiText && { openApiText: options.openApiText },
         ...options.openApiPath && { openApiPath: options.openApiPath },
-        ...options.repoPath && { repoPath: options.repoPath },
+        // 指定了某一条录制时只起这一条，不去工作区里找规范
+        ...options.repoPath && !options.historyId && { repoPath: options.repoPath },
         ...options.demo && { demo: options.demo }
       });
+      if (resolved.spec && resolved.spec.operations.length === 0) {
+        throw new InputError(`No API operations found in ${resolved.file}. Use an OpenAPI 3.x JSON or YAML file with a paths section.`, "emptySpec", resolved.file);
+      }
+      const source = options.demo ? "example" : resolved.file;
+      const noSpec = () => new InputError(
+        `No OpenAPI file ${options.repoPath ? `found in ${options.repoPath}` : "was given"}. Pass openApiPath or openApiText, or demo=true for the built-in example.`,
+        "noSpec",
+        options.repoPath
+      );
       if (action === "preview") {
-        if (resolved.spec) {
-          mockServer.loadSpec({ openApiSpec: resolved.spec });
-        } else if (mockServer.routes().length === 0) {
-          mockServer.loadSpec({ openApiText: DEMO_BUNDLE.openApiSpec });
-        }
+        if (resolved.spec) mockServer.loadSpec({ openApiSpec: resolved.spec, ...source && { source } });
+        else if (mockServer.routes().length === 0) throw noSpec();
         const hit = mockServer.preview(options.method, options.path, options.statusCode);
         return {
           action,
@@ -42762,13 +43436,22 @@ function createPactPulse(account, host) {
           } : null
         };
       }
-      const specToLoad = resolved.spec ? { openApiSpec: resolved.spec } : { openApiText: options.openApiText || DEMO_BUNDLE.openApiSpec };
+      if (!resolved.spec && recorded.length === 0) throw noSpec();
       const status = await mockServer.start({
-        ...specToLoad,
+        ...resolved.spec && { openApiSpec: resolved.spec, ...source && { source } },
+        recorded,
         ...options.port !== void 0 && { port: options.port }
       });
       track2("mock_started", 1);
       return { action, status };
+    },
+    async listHistory() {
+      await ensure();
+      return history().list();
+    },
+    async clearHistory() {
+      await ensure();
+      history().clear();
     },
     async dispose() {
       await mockServer.stop();
@@ -42784,12 +43467,12 @@ var SourceFileSchema = external_exports.object({
 function refused() {
   return {
     isError: true,
-    content: [{ type: "text", text: TRIAL_ENDED_MCP }]
+    content: [{ type: "text", text: PRO_REQUIRED_MCP }]
   };
 }
 function createMcpServer(options = {}) {
   const product = options.product ?? PRODUCT;
-  const pact = options.pact ?? createPactPulse(options.account, options.host ?? "mcp");
+  const pact = options.pact ?? createPactPulse(options.account, options.host ?? "mcp", product);
   const server = new McpServer({ name: product.slug, version: product.version });
   server.registerTool(
     "pactpulse_scan_endpoints",
@@ -42817,7 +43500,7 @@ ${JSON.stringify(result)}` }],
           structuredContent: { ...result }
         };
       } catch (error62) {
-        if (error62 instanceof TrialExpired) return refused();
+        if (error62 instanceof ProRequired) return refused();
         return { isError: true, content: [{ type: "text", text: error62 instanceof Error ? error62.message : String(error62) }] };
       }
     }
@@ -42861,7 +43544,7 @@ ${JSON.stringify(result)}` }],
           }
         };
       } catch (error62) {
-        if (error62 instanceof TrialExpired) return refused();
+        if (error62 instanceof ProRequired) return refused();
         return { isError: true, content: [{ type: "text", text: error62 instanceof Error ? error62.message : String(error62) }] };
       }
     }
@@ -42870,7 +43553,7 @@ ${JSON.stringify(result)}` }],
     "pactpulse_send_request",
     {
       title: "Send a local .http, REST, or SSE request",
-      description: "Parse a .http request block or execute a direct HTTP/SSE request, returning status, latencyMs, masked authorization/API-key headers, response body, and SSE event chunk timeline.",
+      description: "Parse a .http request block or execute a direct HTTP/SSE request, returning status, latencyMs, masked authorization/API-key headers, response body, and SSE event chunk timeline. Each completed request is saved, with secrets masked, to a local history file; the returned historyId can be replayed with pactpulse_manage_mock.",
       inputSchema: {
         rawHttp: external_exports.string().optional().describe("Raw .http / .rest block (supports ### separators and {{vars}})."),
         requestIndex: external_exports.number().int().min(0).optional().describe("0-based request index when rawHttp has multiple ### blocks."),
@@ -42893,7 +43576,7 @@ ${JSON.stringify(result)}` }],
           structuredContent: { ...result }
         };
       } catch (error62) {
-        if (error62 instanceof TrialExpired) return refused();
+        if (error62 instanceof ProRequired) return refused();
         return { isError: true, content: [{ type: "text", text: error62 instanceof Error ? error62.message : String(error62) }] };
       }
     }
@@ -42902,7 +43585,7 @@ ${JSON.stringify(result)}` }],
     "pactpulse_manage_mock",
     {
       title: "Manage local deterministic OpenAPI mock server",
-      description: "Start, stop, inspect status, or preview deterministic responses from an ephemeral 127.0.0.1 OpenAPI mock server with schema fixtures and status overrides.",
+      description: "Start, stop, inspect status, or preview deterministic responses from an ephemeral 127.0.0.1 mock server built from OpenAPI schemas and/or recorded responses, with status overrides.",
       inputSchema: {
         action: external_exports.enum(["start", "stop", "status", "preview"]).describe("Mock lifecycle or preview action."),
         openApiText: external_exports.string().optional().describe("Inline OpenAPI 3.x JSON or YAML spec."),
@@ -42912,7 +43595,9 @@ ${JSON.stringify(result)}` }],
         method: external_exports.string().optional().describe("HTTP method for preview."),
         path: external_exports.string().optional().describe("Route path for preview."),
         statusCode: external_exports.number().int().min(100).max(599).optional().describe("Optional status code override for preview."),
-        demo: external_exports.boolean().optional().describe("When true, loads the built-in demo OpenAPI spec.")
+        demo: external_exports.boolean().optional().describe("When true, loads the built-in demo OpenAPI spec."),
+        historyId: external_exports.string().optional().describe("Serve the recorded response of this request (historyId from pactpulse_send_request)."),
+        recorded: external_exports.boolean().optional().describe("When true, also serve every recorded response from the local request history.")
       }
     },
     async (args) => {
@@ -42923,7 +43608,7 @@ ${JSON.stringify(result)}` }],
           structuredContent: { ...result }
         };
       } catch (error62) {
-        if (error62 instanceof TrialExpired) return refused();
+        if (error62 instanceof ProRequired) return refused();
         return { isError: true, content: [{ type: "text", text: error62 instanceof Error ? error62.message : String(error62) }] };
       }
     }
@@ -42951,9 +43636,9 @@ async function runMcpStdio(options = {}) {
 }
 
 // src/server.ts
-var import_node_fs15 = require("node:fs");
+var import_node_fs16 = require("node:fs");
 var import_node_http2 = require("node:http");
-var import_node_path18 = require("node:path");
+var import_node_path20 = require("node:path");
 var PAGE_FILES = {
   "/": ["index.html", "text/html; charset=utf-8"],
   "/main.js": ["main.js", "text/javascript; charset=utf-8"],
@@ -43010,7 +43695,7 @@ function asStringMap(raw) {
 function completedCounter(file2) {
   const read = () => {
     try {
-      return Math.max(0, Number.parseInt((0, import_node_fs15.readFileSync)(file2, "utf8"), 10) || 0);
+      return Math.max(0, Number.parseInt((0, import_node_fs16.readFileSync)(file2, "utf8"), 10) || 0);
     } catch {
       return 0;
     }
@@ -43019,8 +43704,8 @@ function completedCounter(file2) {
     read,
     add() {
       try {
-        (0, import_node_fs15.mkdirSync)((0, import_node_path18.dirname)(file2), { recursive: true });
-        (0, import_node_fs15.writeFileSync)(file2, String(read() + 1));
+        (0, import_node_fs16.mkdirSync)((0, import_node_path20.dirname)(file2), { recursive: true });
+        (0, import_node_fs16.writeFileSync)(file2, String(read() + 1));
       } catch {
       }
     }
@@ -43031,19 +43716,43 @@ async function gate(pact, req, res) {
     await pact.ensure();
     return true;
   } catch (error62) {
-    if (error62 instanceof TrialExpired) {
+    if (error62 instanceof ProRequired) {
       req.resume();
-      sendJson(res, 402, { error: "trialExpired" });
+      sendJson(res, 402, { error: "proRequired" });
       return false;
     }
     throw error62;
   }
 }
+var DEMOS = builtInDemos({ sample: DEMO_BUNDLE });
+function demoRequest(body, res) {
+  if (body.demo === void 0 || body.demo === false) return void 0;
+  if (body.demo === true || DEMOS.has(body.demo)) return "demo";
+  sendJson(res, 400, { error: "unknownDemo" });
+  return "refused";
+}
+async function admit(pact, body, demoAllowed, req, res) {
+  const asked = body ? demoRequest(body, res) : void 0;
+  if (asked === "refused") return void 0;
+  const access = await demoAccess(asked === "demo" && demoAllowed, async () => {
+    try {
+      await pact.ensure();
+      return true;
+    } catch (error62) {
+      if (error62 instanceof ProRequired) return false;
+      throw error62;
+    }
+  });
+  if (access !== "refused") return access;
+  req.resume();
+  sendJson(res, 402, { error: "proRequired" });
+  return void 0;
+}
 async function startServer(options) {
   const product = options.product ?? PRODUCT;
   const account = options.account;
-  const pact = createPactPulse(account, options.host ?? "browser");
-  const completed = account ? completedCounter((0, import_node_path18.join)(productHome(product), "completed")) : void 0;
+  const pact = createPactPulse(account, options.host ?? "browser", product);
+  const completed = account ? completedCounter((0, import_node_path20.join)(productHome(product), "completed")) : void 0;
   const fallbackRepo = options.defaultRepoPath ?? "";
   const accountRoutes = account ? createAccountRoutes({
     resolve: (request) => account.bind(request.host, request.account),
@@ -43078,11 +43787,13 @@ async function startServer(options) {
           return sendJson(res, 200, appInfo());
         }
         if (path === "/api/scan" && req.method === "POST") {
-          if (!await gate(pact, req, res)) return;
           const body = await readJson(req);
+          const access = await admit(pact, body, true, req, res);
+          if (!access) return;
+          if (access === "demo") return sendJson(res, 200, pact.demo.scan());
           if (!body) return sendJson(res, 400, { error: "invalid json" });
           const files = asSourceFiles(body.files);
-          const demo = body.demo === true;
+          const demo = body.demo === true || DEMOS.has(body.demo);
           const repoPath = typeof body.repoPath === "string" && body.repoPath.trim() ? body.repoPath.trim() : fallbackRepo || void 0;
           if (!demo && !files?.length && !repoPath) return sendJson(res, 400, { error: "repoPath, files, or demo=true is required" });
           const result = await pact.scanEndpoints({
@@ -43093,11 +43804,15 @@ async function startServer(options) {
           return sendJson(res, 200, result);
         }
         if (path === "/api/drift" && req.method === "POST") {
-          if (!await gate(pact, req, res)) return;
           const body = await readJson(req);
+          const access = await admit(pact, body, true, req, res);
+          if (!access) return;
+          if (access === "demo") {
+            return sendJson(res, 200, { ...pact.demo.drift(), demoSpec: DEMO_BUNDLE.openApiSpec, demoHttp: DEMO_BUNDLE.sampleHttp });
+          }
           if (!body) return sendJson(res, 400, { error: "invalid json" });
           const files = asSourceFiles(body.files);
-          const demo = body.demo === true;
+          const demo = body.demo === true || DEMOS.has(body.demo);
           const repoPath = typeof body.repoPath === "string" && body.repoPath.trim() ? body.repoPath.trim() : fallbackRepo || void 0;
           const openApiPath = typeof body.openApiPath === "string" && body.openApiPath.trim() ? body.openApiPath.trim() : void 0;
           const openApiText = typeof body.openApiText === "string" && body.openApiText.trim() ? body.openApiText : void 0;
@@ -43138,8 +43853,10 @@ async function startServer(options) {
           return sendJson(res, 200, result);
         }
         if (path === "/api/mock" && req.method === "POST") {
-          if (!await gate(pact, req, res)) return;
           const body = await readJson(req);
+          const access = await admit(pact, body, body?.action === "preview", req, res);
+          if (!access) return;
+          if (access === "demo") return sendJson(res, 200, pact.demo.mockPreview({ method: body.method, path: body.path }));
           if (!body) return sendJson(res, 400, { error: "invalid json" });
           const action = body.action;
           if (action !== "start" && action !== "stop" && action !== "status" && action !== "preview") {
@@ -43155,24 +43872,36 @@ async function startServer(options) {
             ...typeof body.method === "string" && { method: body.method },
             ...typeof body.path === "string" && { path: body.path },
             ...typeof body.statusCode === "number" && { statusCode: body.statusCode },
-            ...body.demo === true && { demo: true }
+            ...(body.demo === true || DEMOS.has(body.demo)) && { demo: true },
+            ...typeof body.historyId === "string" && { historyId: body.historyId },
+            ...body.recorded === true && { recorded: true }
           });
           return sendJson(res, 200, result);
+        }
+        if (path === "/api/history" && (req.method === "GET" || req.method === "POST")) {
+          if (!await gate(pact, req, res)) return;
+          if (req.method === "POST") {
+            const body = await readJson(req);
+            if (body?.action !== "clear") return sendJson(res, 400, { error: "action must be clear" });
+            await pact.clearHistory();
+          }
+          return sendJson(res, 200, { entries: await pact.listHistory() });
         }
         return sendJson(res, 404, { error: "not found" });
       }
       const page = req.method === "GET" ? PAGE_FILES[path] : void 0;
       if (page) {
-        const file2 = (0, import_node_path18.resolve)(options.webDir, page[0]);
-        if (file2.startsWith((0, import_node_path18.resolve)(options.webDir)) && (0, import_node_fs15.existsSync)(file2)) {
+        const file2 = (0, import_node_path20.resolve)(options.webDir, page[0]);
+        if (file2.startsWith((0, import_node_path20.resolve)(options.webDir)) && (0, import_node_fs16.existsSync)(file2)) {
           res.writeHead(200, { "content-type": page[1], "cache-control": "no-store" });
-          return void res.end((0, import_node_fs15.readFileSync)(file2));
+          return void res.end((0, import_node_fs16.readFileSync)(file2));
         }
       }
       sendJson(res, 404, { error: "not found" });
     } catch (error62) {
       const status = error62 instanceof HttpRequestError ? error62.status : error62 instanceof InputError ? 400 : 500;
-      if (!res.headersSent) sendJson(res, status, { error: error62 instanceof Error ? error62.message : String(error62) });
+      const known = error62 instanceof HttpRequestError || error62 instanceof InputError ? { code: error62.code, detail: error62.detail } : {};
+      if (!res.headersSent) sendJson(res, status, { error: error62 instanceof Error ? error62.message : String(error62), ...known });
       else res.end();
     }
   });
@@ -43202,21 +43931,21 @@ Usage: ${PRODUCT.slug} <command>
   serve [--port N] [--open]  start the local Studio UI and print its address
   scan [--repo path]         scan backend routes & frontend callers
   drift [--repo path]        run 3-way Backend <-> OpenAPI <-> Frontend drift check
-  mock [--spec path]         start local deterministic OpenAPI mock server
+  mock [--spec path]         start local mock server from OpenAPI (--recorded adds responses from history)
   install [--hosts a,b]      install into the hosts on this computer (${HOST_IDS2.join(", ")})
   uninstall [--hosts a,b]    remove it again
   version                    print version
 `;
 function programDir() {
-  const entry2 = process.argv[1] ? (0, import_node_fs16.realpathSync)(process.argv[1]) : "";
-  if (entry2.endsWith(`${PRODUCT.slug}.cjs`)) return (0, import_node_path19.dirname)(entry2);
-  return (0, import_node_path19.join)((0, import_node_path19.dirname)(entry2), "..", "dist", "bin");
+  const entry2 = process.argv[1] ? (0, import_node_fs17.realpathSync)(process.argv[1]) : "";
+  if (entry2.endsWith(`${PRODUCT.slug}.cjs`)) return (0, import_node_path21.dirname)(entry2);
+  return (0, import_node_path21.join)((0, import_node_path21.dirname)(entry2), "..", "dist", "bin");
 }
 function webDir() {
-  const beside = (0, import_node_path19.join)(programDir(), "web");
-  if ((0, import_node_fs16.existsSync)((0, import_node_path19.join)(beside, "index.html"))) return beside;
-  const built = (0, import_node_path19.join)(programDir(), "..", "dist", "bin", "web");
-  if ((0, import_node_fs16.existsSync)((0, import_node_path19.join)(built, "index.html"))) return built;
+  const beside = (0, import_node_path21.join)(programDir(), "web");
+  if ((0, import_node_fs17.existsSync)((0, import_node_path21.join)(beside, "index.html"))) return beside;
+  const built = (0, import_node_path21.join)(programDir(), "..", "dist", "bin", "web");
+  if ((0, import_node_fs17.existsSync)((0, import_node_path21.join)(built, "index.html"))) return built;
   return beside;
 }
 function openInBrowser(url2) {
@@ -43246,6 +43975,7 @@ async function runCli(argv = process.argv.slice(2), machine = thisMachine()) {
       host: { type: "string" },
       port: { type: "string" },
       demo: { type: "boolean", default: false },
+      recorded: { type: "boolean", default: false },
       json: { type: "boolean", default: false },
       open: { type: "boolean", default: false },
       help: { type: "boolean", short: "h", default: false },
@@ -43268,7 +43998,7 @@ async function runCli(argv = process.argv.slice(2), machine = thisMachine()) {
 `);
     printSteps(install({ product: PRODUCT, machine, programDir: programDir(), ...hosts && { hosts } }));
     process.stdout.write("Restart the editor or agent to load it.\n");
-    process.stdout.write(`Quick try right now (zero setup): ${PRODUCT.slug} serve --open
+    process.stdout.write(`Open the Studio to sign in and subscribe (${PRO_OFFER}): ${PRODUCT.slug} serve --open
 `);
     return 0;
   }
@@ -43279,7 +44009,7 @@ async function runCli(argv = process.argv.slice(2), machine = thisMachine()) {
     return 0;
   }
   const account = createAccount(PRODUCT);
-  const pact = createPactPulse(account, command === "mcp" ? "mcp" : "cli");
+  const pact = createPactPulse(account, command === "mcp" ? "mcp" : "cli", PRODUCT);
   try {
     if (command === "mcp") {
       let panel;
@@ -43361,7 +44091,8 @@ async function runCli(argv = process.argv.slice(2), machine = thisMachine()) {
         action: "start",
         port,
         ...values.demo ? { demo: true } : { repoPath },
-        ...openApiPath && { openApiPath }
+        ...openApiPath && { openApiPath },
+        ...values.recorded && { recorded: true }
       });
       process.stdout.write(`PactPulse mock server listening on ${res.status.url} (${res.status.routeCount} route(s))
 `);
@@ -43372,9 +44103,18 @@ async function runCli(argv = process.argv.slice(2), machine = thisMachine()) {
 ${HELP}`);
     return 2;
   } catch (error62) {
-    if (error62 instanceof TrialExpired) {
-      process.stderr.write("trialExpired\n");
+    if (error62 instanceof ProRequired) {
+      process.stderr.write(`proRequired
+${PRO_REQUIRED} To sign in and subscribe: ${PRODUCT.slug} serve --open
+`);
       return 2;
+    }
+    if (error62 instanceof InputError) {
+      const message = error62.code === "noSpec" ? `No OpenAPI file found${error62.detail ? ` in ${error62.detail}` : ""}. Pass --spec <file>, or --demo for the built-in example.` : error62.message;
+      process.stderr.write(`${PRODUCT.slug}: ${message}
+`);
+      account?.dispose();
+      return 1;
     }
     throw error62;
   } finally {

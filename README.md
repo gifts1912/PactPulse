@@ -1,5 +1,7 @@
 # API Contract Drift & OpenAPI Mock · PactPulse
 
+[![zhiyuanvision-lang/PactPulse MCP server](https://glama.ai/mcp/servers/zhiyuanvision-lang/PactPulse/badges/score.svg)](https://glama.ai/mcp/servers/zhiyuanvision-lang/PactPulse)
+
 > **Catch API contract drift before runtime: statically align Backend routes, OpenAPI 3.x specs, and Frontend callers, debug `.http` & SSE streams with automatic secret masking, and spin up a deterministic `127.0.0.1` mock server — 100% locally with zero cloud or LLM cost.**
 
 ![PactPulse Demo](assets/demo-pactpulse-en.gif)
@@ -103,5 +105,6 @@ Or configure DeepSeek Harness in `cordis.patch.yml`:
 ## Pricing & Privacy
 
 - 100% local code scanning, `.http`/SSE execution, and mocking — zero source code or credentials sent to any cloud LLM.
-- **7-day full free trial**, then a **one-time Pro purchase (¥49.9 / $24.9)** with no subscription.
+- Try before you subscribe: the built-in example in the Studio runs without Pro and without signing in, so you see the full 3-way matrix, drift findings, agent brief and mock response previews first. Checking your own repository, sending requests, starting the mock and the request history need Pro.
+- Pro is a subscription: **¥3.9 / month** in mainland China (WeChat Pay auto-renewal) or **$19.9 / year** elsewhere (card). New subscribers get a **7-day free trial**: sign in, sign the WeChat contract or enter a card, and nothing is charged until day 7. Cancel any time; access lasts to the end of the paid period. There is no one-time purchase; earlier one-time purchases remain valid forever. Without Pro, only `pactpulse_open` / the Studio sign-in page work.
 - Homepage: https://zhiyuanv.com/pactpulse.html · Issues: https://github.com/zhiyuanvision-lang/PactPulse/issues

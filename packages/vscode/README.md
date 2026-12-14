@@ -18,5 +18,5 @@
 ## Privacy & Pricing
 
 - 100% local code scanning, HTTP execution, and mocking.
-- 7-day full free trial, then one-time Pro purchase (¥49.9 / $24.9, no subscription).
+- Pro is a subscription: ¥3.9 / month in mainland China (WeChat Pay auto-renewal) or $19.9 / year elsewhere (card). New subscribers get a 7-day free trial: sign in, sign the WeChat contract or enter a card, and nothing is charged until day 7. Cancel any time; access lasts to the end of the paid period. There is no one-time purchase; earlier one-time purchases remain valid forever.
 - Homepage: https://zhiyuanv.com/pactpulse.html · Privacy: https://zhiyuanv.com/software.html#pactpulse-privacy

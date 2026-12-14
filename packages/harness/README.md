@@ -4,6 +4,6 @@ Local-first API client, 3-way OpenAPI 3.x contract drift detector (Backend ↔ O
 
 - Zero cloud/LLM inference cost — 100% deterministic local analysis
 - Right-sidebar Studio UI + bundled `pactpulse` skill + `/pactpulse` command
-- 7-day free trial, then one-time Pro purchase (¥49.9 / $24.9)
+- Pro subscription: ¥3.9 / month (mainland China, WeChat Pay) or $19.9 / year (card); 7-day free trial for new subscribers after signing in, cancel any time
 
 Homepage: https://zhiyuanv.com/pactpulse.html
