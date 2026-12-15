@@ -1,6 +1,6 @@
 {
   "name": "dsh-pactpulse",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "API contract drift & OpenAPI mock: compare backend routes, OpenAPI 3.x specs and frontend fetch/axios calls for 7 kinds of API mismatch, send .http and SSE requests in a local API client, and run a 127.0.0.1 mock server. 100% local.",
   "homepage": "https://zhiyuanv.com/pactpulse.html",
   "repository": {
