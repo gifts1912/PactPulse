@@ -1,7 +1,7 @@
 {
   "$schema": "https://glama.ai/mcp/schemas/server.json",
   "maintainers": [
-    "zhiyuanvision-lang"
+    "gifts1912"
   ],
   "name": "pactpulse-mcp",
   "description": "Local-first API client, 3-way OpenAPI 3.x contract drift detector (Backend routes ↔ OpenAPI ↔ Frontend callers), SSE/HTTP runner with secret header masking, and ephemeral 127.0.0.1 deterministic mock server."

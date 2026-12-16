@@ -4,4 +4,4 @@ PactPulse provides structured 3-way API contract alignment (Backend routes ↔ O
 
 ## Documentation & Host Integrations
 
-This directory package provides the declarative PactPulse agent skill. For full documentation, Studio UI workflows, and IDE integrations, visit https://zhiyuanv.com/pactpulse.html and https://github.com/zhiyuanvision-lang/PactPulse.
+This directory package provides the declarative PactPulse agent skill. For full documentation, Studio UI workflows, and IDE integrations, visit https://zhiyuanv.com/pactpulse.html and https://github.com/gifts1912/PactPulse.

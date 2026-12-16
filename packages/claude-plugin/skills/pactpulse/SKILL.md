@@ -31,4 +31,4 @@ Always redact `Authorization`, `x-api-key`, and `Cookie` headers in examples, lo
 
 ## Documentation & Local Studio
 
-Full documentation, 3-way static drift analyzer, `.http`/SSE runner, and deterministic `127.0.0.1` mock engine: https://zhiyuanv.com/pactpulse.html and https://github.com/zhiyuanvision-lang/PactPulse.
+Full documentation, 3-way static drift analyzer, `.http`/SSE runner, and deterministic `127.0.0.1` mock engine: https://zhiyuanv.com/pactpulse.html and https://github.com/gifts1912/PactPulse.
