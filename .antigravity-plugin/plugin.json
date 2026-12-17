@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "pactpulse",
   "displayName": "API Contract Drift & OpenAPI Mock · PactPulse",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "API contract drift & OpenAPI mock: compare backend routes, OpenAPI 3.x specs and frontend fetch/axios calls for 7 kinds of API mismatch, send .http and SSE requests in a local API client, and run a 127.0.0.1 mock server. 100% local.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
