@@ -105,16 +105,6 @@ Or configure DeepSeek Harness in `cordis.patch.yml`:
 ## Pricing & Privacy
 
 - 100% local code scanning, `.http`/SSE execution, and mocking — zero source code or credentials sent to any cloud LLM.
-- Try before you subscribe: the built-in example in the Studio runs without Pro and without signing in, so you see the full 3-way matrix, drift findings, agent brief and mock response previews first. Checking your own repository, sending requests, starting the mock and the request history need Pro.
-- Pro is a subscription: **¥3.9 / month** in mainland China (WeChat Pay auto-renewal) or **$19.9 / year** elsewhere (card). New subscribers get a **7-day free trial**: sign in, sign the WeChat contract or enter a card, and nothing is charged until day 7. Cancel any time; access lasts to the end of the paid period. There is no one-time purchase; earlier one-time purchases remain valid forever. Without Pro, only `pactpulse_open` / the Studio sign-in page work.
+- Free on 5 of your own projects, without signing in. Scanning, checking, sending requests and mocking for the same project within two hours is one use. The built-in example never counts and keeps working after the free uses are gone: you see the full 3-way matrix, drift findings, agent brief and mock response previews.
+- After the 5 free uses, new projects need Pro: **¥19.9 one-time lifetime** in mainland China (WeChat Pay) or **$5 one-time lifetime** elsewhere (card), with a 7-day full refund. The page shows the WeChat Pay code at once; Pro unlocks on payment, and linking an email comes afterwards. Earlier purchases remain valid.
 - Homepage: https://zhiyuanv.com/pactpulse.html · Issues: https://github.com/gifts1912/PactPulse/issues
-
----
-
-## More Local-First Tools by Zhiyuan Vision
-
-- **[AI Notes, Memo & Second Brain · NoteRecall](https://www.zhiyuanv.com/en/noterecall.html?utm_source=github_crosspromo)** ([GitHub](https://github.com/gifts1912/NoteRecall)) — Native macOS, Windows & Linux desktop app + local `stdio` MCP server. Keep plain-text Markdown notes in `~/NoteRecall` and your own LLM API keys strictly in `~/.noterecall` (zero cloud upload, GDPR / UK-GDPR / PIPEDA / PDPA friendly), with confirm-before-filing capture, per-item TODO progress, and character-verified date-cited Q&A (`brew install --cask gifts1912/tap/noterecall`).
-- **[Inkmap](https://www.zhiyuanv.com/en/inkmap.html?utm_source=github_crosspromo)** ([GitHub](https://github.com/gifts1912/InkMap)) — Two-way editable Markdown mind map, logic chart & Mermaid visual canvas.
-- **[ClaimDiff](https://www.zhiyuanv.com/en/claimdiff.html?utm_source=github_crosspromo)** ([GitHub](https://github.com/gifts1912/ClaimDiff)) — Feature-grouped AI git diff verification & split-commit studio.
-- **[WarmPass](https://www.zhiyuanv.com/en/warmpass.html?utm_source=github_crosspromo)** ([GitHub](https://github.com/gifts1912/WarmPass)) — Cross-agent (<1,500-token) live coding session handoff across Cursor, Claude Code, Codex & Antigravity.
-
