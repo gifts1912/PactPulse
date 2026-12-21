@@ -12166,7 +12166,7 @@ var import_node_path16 = require("node:path");
 // package.json
 var package_default = {
   name: "pactpulse",
-  version: "0.1.7",
+  version: "0.1.8",
   private: true,
   type: "module",
   description: "Local-first API client, 3-way OpenAPI 3.x contract drift detector (Backend \u2194 OpenAPI \u2194 Frontend), .http/SSE runner with secret masking, and deterministic 127.0.0.1 mock server for Cursor, Claude Code, Codex, VS Code & dsh.",
