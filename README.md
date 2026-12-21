@@ -38,10 +38,10 @@ codex plugin marketplace add gifts1912/PactPulse
 
 ## Features
 
-- **3-Way Contract Drift Matrix**: Scans Express, Fastify, Next.js App Router, NestJS, Python FastAPI, and Go Gin routes against OpenAPI 3.x (`JSON` & `YAML` with `$ref` / `allOf`) and frontend `fetch` / `axios` callers.
+- **3-Way Contract Drift Matrix**: Scans Express, Fastify, Koa, Hono, Next.js, NestJS, Nitro, SvelteKit, FastAPI, Flask, Spring, Gin, Echo, Fiber, Chi, and Go net/http routes against OpenAPI 3.x / Swagger 2.0 (`JSON` & `YAML`, `$ref` across files, `allOf`) and frontend callers (`fetch`, `axios` and wrapped clients, SWR, EventSource, Angular HttpClient). Router prefixes set in other files and proxy prefixes are lined up automatically.
 - **7 Drift Categories with `file:line` Evidence**: Flags `FIELD_CASING_DRIFT` (`user_id` vs `userId`), `MISSING_REQUIRED_PARAM`, `METHOD_MISMATCH`, `MISSING_BACKEND_ROUTE`, `UNDOCUMENTED_ROUTE`, `RESPONSE_FIELD_DRIFT`, and `UNHANDLED_ERROR_STATUS` (`409` / `422`), computing a `0..100` Contract Sync Score.
-- **Local `.http` / REST & SSE Runner**: Parse `.http` files (`###` blocks, `{{vars}}`), inspect `text/event-stream` SSE chunk timelines, measure latency, and automatically mask `Authorization: Bearer ****` and `x-api-key: ****` headers.
-- **Deterministic `127.0.0.1` OpenAPI Mock**: Spin up an ephemeral local mock server from OpenAPI schemas with deterministic fixtures, SSE streams, and `_mockStatus` / `x-mock-status` overrides.
+- **Local `.http` / REST & SSE Runner**: Send `.http` files (VS Code REST Client syntax: `###` blocks, `@variables`, `{{$guid}}`, `{{login.response.body.$.token}}`) and pasted cURL commands, inspect `text/event-stream` SSE chunk timelines, measure latency, and automatically mask `Authorization: Bearer ****` and `x-api-key: ****` headers.
+- **Deterministic `127.0.0.1` OpenAPI Mock**: Spin up an ephemeral local mock server from an OpenAPI file or recorded responses. Data follows the schema and stays the same between runs, local pages can call it (CORS), and `?_mockStatus=409`, `x-mock-status` or `Prefer: code=409, example=name` picks another documented response.
 - **Zero-Setup Studio UI**: Run `pactpulse serve --open` (or open `?demo=1` / click **Try Demo** in DeepSeek Harness) to inspect the interactive drift matrix, `.http`/SSE runner, and local mock with zero repo setup.
 
 ## Example
@@ -55,11 +55,10 @@ npx -y pactpulse-mcp@latest drift --repo .
 PactPulse outputs a concise `<pactpulse_brief>` block that coding agents can act on immediately:
 
 ```xml
-<pactpulse_brief score="42/100" errors="4" warnings="4">
-- [ERROR] FIELD_CASING_DRIFT POST /api/checkout: frontend sends "userId", contract/backend expects "user_id" (web/api/checkoutClient.ts:2)
-- [ERROR] MISSING_REQUIRED_PARAM POST /api/checkout: omits required field "currency" (web/api/checkoutClient.ts:2)
-- [ERROR] METHOD_MISMATCH PUT /api/orders/{id}: contract/backend defines PATCH /api/orders/{id} (web/api/checkoutClient.ts:12)
-- [ERROR] MISSING_BACKEND_ROUTE GET /api/orders/{id}/receipt: no matching backend route found (web/api/checkoutClient.ts:21)
+<pactpulse_brief score="43/100" routes="6" aligned="2" errors="4" warnings="3">
+- [FIELD_CASING_DRIFT] POST /api/checkout: Field casing drift on POST /api/checkout: frontend sends "userId", contract/backend expects "user_id".
+- [MISSING_REQUIRED_PARAM] POST /api/checkout: Frontend caller web/api/checkoutClient.ts:2 omits required field "currency" for POST /api/checkout.
+...
 </pactpulse_brief>
 ```
 

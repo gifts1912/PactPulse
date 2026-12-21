@@ -1,6 +1,6 @@
 ### 第 2 步：本地 `.http` / REST 与 SSE 流式接口调试
 
-在 PactPulse 工作台粘贴 `.http` 请求块（支持 `###` 分隔与 `{{变量}}` 替换）或调用 `pactpulse_send_request`：
+在 PactPulse 工作台粘贴 cURL 命令或 `.http` 文本（支持 `###` 分隔、`@名字 = 值` 变量、`{{$guid}}`），或调用 `pactpulse_send_request`：
 
 - 精准记录请求耗时（`latencyMs`）
 - 自动解析 `text/event-stream` SSE 事件块并生成时间轴

@@ -11,7 +11,7 @@ PactPulse keeps backend endpoints, OpenAPI 3.x specifications, and frontend `fet
 
 When auditing or modifying an API endpoint across a repository:
 
-1. **Backend Route Signature**: Verify framework route path, HTTP method, required params/body fields, response payload keys, and explicit `4xx`/`5xx` error statuses across Express, Fastify, Next.js App Router, NestJS, FastAPI, or Go Gin.
+1. **Backend Route Signature**: Verify framework route path, HTTP method, required params/body fields, response payload keys, and explicit `4xx`/`5xx` error statuses across Express, Fastify, Koa, Hono, Next.js, NestJS, Nitro, SvelteKit, FastAPI, Flask, Spring, Gin, Echo, Fiber, Chi, and Go net/http.
 2. **OpenAPI 3.x Spec**: Ensure every implemented endpoint is documented under `paths` with accurate `requestBody.required`, property casing, `2xx` response schemas, and documented error status codes.
 3. **Frontend Callers**: Verify `fetch`/`axios` calls match the exact HTTP method, normalized route template, casing (`user_id` vs `userId`), required fields, expected response keys, and explicit error-status handling (`409`, `422`, etc.).
 

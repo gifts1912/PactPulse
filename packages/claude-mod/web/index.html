@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PactPulse</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%230f766e'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
@@ -45,11 +46,25 @@
 
     <section id="drift-section" class="card hidden">
       <div class="card-header">
-        <h2 data-pp-text="matrixHeading">三端契约对齐矩阵（Backend ↔ OpenAPI ↔ Frontend）</h2>
+        <h2 data-pp-text="resultHeading">检查结果</h2>
         <div class="header-actions">
           <span id="drift-summary-text" class="hint"></span>
           <button id="copy-agent-brief" type="button" class="btn btn-secondary btn-sm" data-pp-text="copyBriefBtn">复制 Agent 简报</button>
         </div>
+      </div>
+
+      <ul id="drift-notes" class="notes"></ul>
+
+      <h3 id="findings-heading" data-pp-text="findingsHeading">漂移明细与修复建议</h3>
+      <ul id="drift-findings" class="findings-list"></ul>
+
+      <h3 id="matrix-heading" data-pp-text="matrixHeading">三端契约对齐矩阵</h3>
+      <div id="matrix-tools" class="row-actions hidden">
+        <div class="segmented" role="group" data-pp-label="filterLabel">
+          <button id="matrix-all" type="button" aria-pressed="true"></button>
+          <button id="matrix-issues" type="button" aria-pressed="false"></button>
+        </div>
+        <input id="matrix-filter" type="search" class="text-input" data-pp-label="filterPlaceholder" data-pp-placeholder="filterPlaceholder" />
       </div>
 
       <div id="drift-matrix" class="table-wrap">
@@ -58,17 +73,16 @@
             <tr>
               <th data-pp-text="colMethod">方法 / 路径</th>
               <th data-pp-text="colBackend">后端路由</th>
-              <th data-pp-text="colOpenApi">OpenAPI 3.x</th>
+              <th data-pp-text="colOpenApi">接口文档</th>
               <th data-pp-text="colFrontend">前端调用方</th>
               <th data-pp-text="colStatus">对齐状态</th>
             </tr>
           </thead>
           <tbody id="drift-matrix-body"></tbody>
         </table>
+        <p id="matrix-empty" class="hint hidden" data-pp-text="noMatch"></p>
+        <button id="matrix-more" type="button" class="btn btn-secondary btn-sm hidden"></button>
       </div>
-
-      <h3 id="findings-heading" data-pp-text="findingsHeading">漂移明细与修复建议</h3>
-      <ul id="drift-findings" class="findings-list"></ul>
 
       <details class="brief-details">
         <summary id="brief-summary" data-pp-text="briefSummary">预览 &lt;pactpulse_brief&gt; 智能体修复摘要</summary>
@@ -81,13 +95,15 @@
         <div class="card-header">
           <h2 data-pp-text="runnerHeading">本地 .http / REST &amp; SSE 调试台</h2>
           <div class="header-actions">
-            <span id="request-status" class="badge badge-muted hidden"></span>
-            <span id="request-latency" class="hint"></span>
             <label class="btn btn-secondary btn-sm file-btn"><span data-pp-text="openHttpBtn">载入 .http 文件</span><input id="http-file" type="file" class="file-input" accept=".http,.rest,.txt" /></label>
             <button id="btn-history" type="button" class="btn btn-secondary btn-sm" aria-expanded="false" aria-controls="history-box" data-pp-text="historyBtn">请求历史</button>
           </div>
         </div>
-        <textarea id="http-input" rows="8" class="mono-input" data-pp-label="httpPlaceholder" data-pp-placeholder="httpPlaceholder" placeholder="POST http://127.0.0.1:8787/api/checkout"></textarea>
+        <textarea id="http-input" rows="8" class="mono-input" data-pp-label="httpLabel" aria-label="请求内容" data-pp-placeholder="httpPlaceholder" placeholder="POST http://127.0.0.1:8787/api/checkout"></textarea>
+        <div id="http-request-row" class="field-group hidden">
+          <label for="http-request" data-pp-text="requestPicker">选择要发送的请求</label>
+          <select id="http-request" class="text-input"></select>
+        </div>
         <div class="row-actions">
           <button id="btn-send-request" type="button" class="btn btn-primary" data-pp-text="sendRequestBtn">发送请求</button>
           <span class="hint" data-pp-text="secretMaskHint">请求头 Authorization / x-api-key 自动脱敏展示</span>
@@ -102,17 +118,27 @@
         </div>
         <div id="request-result-box" class="result-box hidden">
           <div class="row-actions">
+            <span id="request-status" class="badge badge-muted hidden"></span>
+            <span id="request-latency" class="hint"></span>
             <button id="btn-copy-response" type="button" class="btn btn-secondary btn-sm" data-pp-text="copyResponseBtn">复制响应</button>
             <button id="btn-record-mock" type="button" class="btn btn-secondary btn-sm" data-pp-text="recordMockBtn">设为 Mock</button>
           </div>
-          <div class="sub-label" data-pp-text="maskedHeadersLabel">已脱敏请求头</div>
-          <pre id="request-masked-headers" class="code-pre"></pre>
-          <div class="sub-label" data-pp-text="responseBodyLabel">响应正文</div>
-          <pre id="request-body" class="code-pre"></pre>
+          <p id="request-line" class="hint mono breakable"></p>
+          <p id="request-note" class="hint" role="status"></p>
           <div id="sse-timeline-wrap" class="hidden">
             <div class="sub-label" data-pp-text="sseTimelineLabel">SSE 事件时间轴</div>
             <ul id="sse-timeline" class="sse-list"></ul>
           </div>
+          <div class="sub-label" data-pp-text="responseBodyLabel">响应正文</div>
+          <pre id="request-body" class="code-pre" tabindex="0"></pre>
+          <div id="request-headers-box">
+            <div class="sub-label" data-pp-text="maskedHeadersLabel">发出的请求头（密钥已遮）</div>
+            <pre id="request-masked-headers" class="code-pre"></pre>
+          </div>
+          <details class="brief-details">
+            <summary data-pp-text="responseHeadersLabel">响应头</summary>
+            <pre id="response-headers" class="code-pre"></pre>
+          </details>
         </div>
       </section>
 
@@ -125,7 +151,11 @@
           </div>
         </div>
         <p id="mock-source" class="hint"></p>
-        <p id="mock-url-line" class="hint mono"></p>
+        <div class="row-actions">
+          <p id="mock-url-line" class="mono"></p>
+          <button id="btn-copy-mock-url" type="button" class="btn btn-secondary btn-sm hidden" data-pp-text="copyUrlBtn">复制地址</button>
+        </div>
+        <p id="mock-hint" class="hint hidden" data-pp-text="mockHint"></p>
         <p id="mock-error" class="error-text" role="alert"></p>
         <ul id="mock-routes-list" class="mock-list"></ul>
         <div id="mock-preview-box" class="hidden">

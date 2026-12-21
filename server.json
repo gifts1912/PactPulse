@@ -3,7 +3,7 @@
   "name": "com.zhiyuanv/pactpulse",
   "title": "API Contract Drift & OpenAPI Mock · PactPulse",
   "description": "API contract drift check, OpenAPI mock server and local API client for .http/SSE requests.",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "websiteUrl": "https://zhiyuanv.com/pactpulse.html",
   "icons": [
     {
@@ -22,7 +22,7 @@
     {
       "registryType": "npm",
       "identifier": "pactpulse-mcp",
-      "version": "0.1.9",
+      "version": "0.1.10",
       "transport": {
         "type": "stdio"
       },

@@ -22,20 +22,26 @@ function attributedUrl(item) {
 
 // ../../packages/kit-core/dist/products.generated.js
 var GENERATED_PRODUCTS = [
+  { id: "aigccheck", name: "AigcCheck", homeDir: ".aigccheck" },
   { id: "archlens", name: "ArchLens", homeDir: ".archlens" },
   { id: "bidmatch", name: "BidMatch", homeDir: ".bidmatch" },
   { id: "citeproof", name: "CiteProof", homeDir: ".citeproof" },
   { id: "claimdiff", name: "ClaimDiff", homeDir: ".claimdiff" },
+  { id: "copyreg", name: "CopyReg", homeDir: ".copyreg" },
   { id: "cvtailor", name: "CVTailor", homeDir: ".cvtailor" },
+  { id: "defensedeck", name: "DefenseDeck", homeDir: ".defensedeck" },
   { id: "domcraft", name: "DomCraft", homeDir: ".domcraft" },
+  { id: "dubquill", name: "DubQuill", homeDir: ".dubquill" },
   { id: "exampress", name: "ExamPress", homeDir: ".exampress" },
   { id: "glotgrid", name: "GlotGrid", homeDir: ".glotgrid" },
   { id: "gradenote", name: "GradeNote", homeDir: ".gradenote" },
   { id: "inkmap", name: "Inkmap", homeDir: ".inkmap" },
   { id: "invosift", name: "InvoSift", homeDir: ".invosift" },
   { id: "keepfix", name: "KeepFix", homeDir: ".keepfix" },
+  { id: "livegloss", name: "LiveGloss", homeDir: ".livegloss" },
   { id: "noterecall", name: "NoteHandoff", homeDir: ".noterecall" },
   { id: "pactpulse", name: "PactPulse", homeDir: ".pactpulse" },
+  { id: "paperplot", name: "PaperPlot", homeDir: ".paperplot" },
   { id: "payslice", name: "PaySlice", homeDir: ".payslice" },
   { id: "plaintone", name: "PlainTone", homeDir: ".plaintone" },
   { id: "planvas", name: "Planvas", homeDir: ".planvas" },
@@ -45,6 +51,7 @@ var GENERATED_PRODUCTS = [
   { id: "scorelens", name: "ScoreLens", homeDir: ".scorelens" },
   { id: "sheetforge", name: "SheetForge", homeDir: ".sheetforge" },
   { id: "shipshield", name: "ShipShield", homeDir: ".shipshield" },
+  { id: "subquill", name: "SubQuill", homeDir: ".subquill" },
   { id: "thesisfit", name: "ThesisFit", homeDir: ".thesisfit" },
   { id: "tokenlid", name: "TokenLid", homeDir: ".tokenlid" },
   { id: "undovault", name: "UndoVault", homeDir: ".undovault" },
@@ -55,6 +62,35 @@ var GENERATED_PRODUCTS = [
 
 // ../../packages/kit-core/dist/products.js
 var YUNFAN_PRODUCTS = GENERATED_PRODUCTS;
+
+// ../../packages/kit-core/dist/pii.js
+var GAP = "\\s?(?:\u53F7\u7801|\u53F7|No\\.?|Number)?\\s*[:(\\[]?\\s*";
+var label = (words, value) => new RegExp(`(?<=(?:${words})${GAP})${value}`, "gi");
+var SEP = "[-\\s./\xB7_]{0,2}";
+var PLACE = "(?:(?!\u8D1F\u8D23|\u4F4D\u4E8E|\u53C2\u4E0E|\u7BA1\u7406|\u7B79\u5907|\u8FD0\u8425|\u5B8C\u6210)[\\u4E00-\\u9FFF]){2,20}";
+var ROOM = "(?:\\s?[\\u4E00-\\u9FFF]{2,8}(?=\\s?[\\dA-Za-z]{1,4}\\s?(?:\u5EA7|\u680B|\u5E62|\u53F7\u697C)))?(?:\\s?[\\dA-Za-z\u4E00\u4E8C\u4E09\u56DB\u4E94\u516D\u4E03\u516B\u4E5D\u5341-]{1,6}\\s?(?:\u53F7\u697C|\u697C|\u5C42|\u5355\u5143|\u5E62|\u680B|\u5EA7|\u5BA4|\u53F7)?){0,4}";
+var RULES = [
+  ["\u8EAB\u4EFD\u8BC1", /(?<![0-9A-Za-z])[1-9]\d{5}[ -]?(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])[ -]?\d{3}[\dXx](?![0-9A-Za-z])/g],
+  ["\u8EAB\u4EFD\u8BC1", label("\u8EAB\u4EFD\u8BC1\u4EF6?|\u516C\u6C11\u8EAB\u4EFD|\u8BC1\u4EF6|ID ?Card", "[1-9]\\d{14}(?:\\d{2}[\\dXx])?(?![0-9A-Za-z])")],
+  ["\u62A4\u7167", label("\u62A4\u7167|\u901A\u884C\u8BC1|Passport", "[A-Z]{1,2}\\d{7,8}(?![0-9A-Za-z])")],
+  ["\u8EAB\u4EFD\u8BC1", label("\u519B\u5B98\u8BC1|\u58EB\u5175\u8BC1|\u8B66\u5B98\u8BC1", "[\\u4E00-\\u9FFF]{0,3}\u5B57?\u7B2C?\\d{6,10}\u53F7?(?!\\d)")],
+  ["\u8D26\u53F7", label("\u8D26\u53F7|\u5E10\u53F7|\u8D26\u6237|\u5E10\u6237|\u5361\u53F7|\u94F6\u884C\u5361|Account", "\\d(?:[ -]?\\d){9,24}(?!\\d)")],
+  ["\u8D26\u53F7", /(?<![\d.])(?:62|4\d|5[1-5])\d{2}([ -])\d{4}\1\d{4}\1\d{4}(?:\1\d{1,3})?(?!\d)/g],
+  ["\u90AE\u7BB1", /[A-Za-z0-9._%+-]+\s?(?:@|\(at\)|\[at\]) ?(?:\n ?)?[A-Za-z0-9-]+(?: ?(?:[.\u3002]|\(dot\)|\[dot\]) ?[A-Za-z0-9-]+)*(?:[.\u3002]| ?(?:\(dot\)|\[dot\]) ?)[A-Za-z]{2,}/gi],
+  ["\u90AE\u7BB1", /[A-Za-z0-9._%+-]+ at [A-Za-z0-9-]+(?: dot [A-Za-z0-9-]+)* dot (?:com|net|org|edu|gov|cn|io|me|co|info|hk|tw|uk|de|jp|sg)(?![A-Za-z])/gi],
+  ["\u90AE\u7BB1", label("\u90AE\u7BB1|\u90AE\u4EF6|E-?mail", "[A-Za-z0-9._%+-]+(?: [A-Za-z0-9._%+-]+)* ?@ ?[A-Za-z0-9-]+(?: ?\\. ?[A-Za-z0-9-]+)+")],
+  ["\u624B\u673A", new RegExp(`(?<![\\d.])(?:\\(?\\+?(?:00)?86\\)?${SEP})?1[3-9]\\d(?:${SEP}\\d{4}${SEP}\\d{4}|${SEP}\\d{3}${SEP}\\d{5}|(?:[-\\s./_]\\d{2}){4})(?!\\d|\\.\\d)`, "g")],
+  ["\u7535\u8BDD", /(?<![0-9A-Za-z]|[0-9A-Za-z][-_/]|\d,)\(?0\d{2,3}\)?[-\s]?\d{3,4}[-\s]?\d{4}(?:\s*(?:转|分机|ext\.?|-)\s*\d{1,6})?(?!\d)/gi],
+  ["\u7535\u8BDD", /(?<![0-9A-Za-z])\([2-9]\d{2}\)[ -]?\d{3}[ -.]\d{4}(?!\d)/g],
+  ["\u7535\u8BDD", /(?<![0-9A-Za-z+:.])\+\(?[1-9][\d\s().-]{6,16}\d(?!\d)/g],
+  ["\u5FAE\u4FE1", label("\u5FAE\u4FE1|WeChat|VX", "(?=[A-Za-z0-9_-]*[0-9_])[A-Za-z][A-Za-z0-9_-]{5,19}(?![A-Za-z0-9_-])")],
+  ["\u5FAE\u4FE1", /(?<=(?:微\s?信\s?号?|WeChat|VX|(?<![A-Za-z])wx)\s*[:(]\s*)[A-Za-z0-9_-]{5,20}(?![A-Za-z0-9_-])/gi],
+  ["QQ", label("(?<![A-Za-z])QQ", "[1-9]\\d{4,11}(?!\\d)")],
+  ["\u4F4F\u5740", /(?<=(?:家庭住址|现住址|现居住地|居住地址|通讯地址|联系地址|收件地址|住址|(?<![\u4E00-\u9FFF])地址|(?<![A-Za-z] ?)Address)\s*:\s*)(?!https?:|www\.|[^|;\n]*@)[^|;\n]{4,60}?(?=\s*(?:[|;\n]|\s{2,}|$|(?:电话|手机|邮箱|邮编|E-?mail|Phone|Tel)))/gi],
+  ["\u4F4F\u5740", new RegExp(`${PLACE}(?:\u8DEF|\u8857|\u9053|\u5DF7|\u5F04|\u80E1\u540C|\u5C0F\u533A|\u82D1|\u82B1\u56ED|\u6751|\u5BB6\u56ED|\u516C\u5BD3|\u65B0\u6751)\\s?\\d{1,5}\\s?(?:\u53F7\u697C|\u53F7|\u5F04|\u5E62|\u680B)(?!\u95E8?\u5E97|\u4ED3|\u7EBF|\u673A|\u697C\u5C42|\u9879\u76EE)${ROOM}`, "g")],
+  ["\u4F4F\u5740", /(?<![0-9A-Za-z])\d{1,5} (?:[NSEW]\.? )?[A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+){0,2} (?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct)\b\.?(?:,? (?:Apt|Suite|Unit|#)\.? ?\w{1,6})?(?:, [A-Z][A-Za-z ]{1,25}, [A-Z]{2} \d{5})?/g],
+  ["\u4F4F\u5740", /(?<![A-Za-z])P\.? ?O\.? Box \d{1,6}/gi]
+];
 
 // ../../packages/kit-core/dist/index.js
 var DAY_MS = 24 * 60 * 60 * 1e3;
@@ -964,11 +1000,28 @@ function createPhoneSignIn({ t, applyI18n, locale }, api, onSignedIn, magicLinkM
       state: reason === "notPro" ? "info" : "error"
     };
   }
+  function isValidEmailAddress(email) {
+    const at = email.indexOf("@");
+    if (email.length > 254 || at < 1 || at > 64 || email.indexOf("@", at + 1) !== -1 || /[\s"]/.test(email)) {
+      return false;
+    }
+    const local = email.slice(0, at);
+    if (local.startsWith(".") || local.endsWith(".") || local.includes(".."))
+      return false;
+    const domain = email.slice(at + 1);
+    if (domain.length < 4 || domain.length > 253)
+      return false;
+    const labels = domain.split(".");
+    if (labels.length < 2 || !labels.every((l) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(l)))
+      return false;
+    const tld = labels[labels.length - 1];
+    return /^(?:[a-z]{2,63}|xn--[a-z0-9-]{1,58}[a-z0-9])$/.test(tld);
+  }
   function normalizedPhone(silent = false) {
     const raw = phone.value.normalize("NFKC").trim();
     if (raw.includes("@")) {
       const email = raw.toLowerCase();
-      if (email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      if (isValidEmailAddress(email))
         return email;
       if (!silent) {
         failure("invalid", false);
@@ -2572,6 +2625,7 @@ async function createPro(host, ui, showToast2, options = {}) {
     listeners.length = 0;
   }
   let receivedUpdate = false;
+  let late = false;
   const unsubscribe = host.onLicenseChange((next) => {
     receivedUpdate = true;
     setState(next);
@@ -2591,10 +2645,24 @@ async function createPro(host, ui, showToast2, options = {}) {
   else if (options.signal)
     listen(options.signal, "abort", dispose);
   let initialKnown = true;
-  const initial = await host.license().catch(() => {
+  const answer = host.license().catch(() => {
     initialKnown = false;
     return state;
   });
+  const patience = options.firstStateMs;
+  let timer;
+  const initial = await (patience === void 0 ? answer : Promise.race([answer, new Promise((resolve) => {
+    timer = setTimeout(() => resolve(void 0), patience);
+  })]));
+  clearTimeout(timer);
+  if (!initial) {
+    late = true;
+    void answer.then((next) => {
+      late = false;
+      if (!disposed && !receivedUpdate)
+        setState(next, initialKnown);
+    });
+  }
   if (isApple && host.appleIap) {
     const prod = await host.appleIap.getProduct().catch(() => void 0);
     if (prod?.formattedPrice)
@@ -2602,7 +2670,7 @@ async function createPro(host, ui, showToast2, options = {}) {
   }
   if (disposed) {
   } else {
-    if (!receivedUpdate)
+    if (initial && !receivedUpdate)
       setState(initial, initialKnown);
     else if (isApple)
       renderState();
@@ -2612,7 +2680,7 @@ async function createPro(host, ui, showToast2, options = {}) {
     isPro: () => hasAccess(state),
     isPaidPro: () => Boolean(state.pro),
     allow(feature) {
-      if (hasAccess(state))
+      if (hasAccess(state) || late && !receivedUpdate)
         return true;
       if (!disposed)
         openUpgrade(feature);
@@ -3410,8 +3478,8 @@ function showPromo(parent, view) {
   const menu = el("div", "yf-promo-menu");
   menu.setAttribute("role", "menu");
   menu.hidden = true;
-  const entry = (label, choose) => {
-    const button = el("button", "yf-promo-menu-item", label);
+  const entry = (label2, choose) => {
+    const button = el("button", "yf-promo-menu-item", label2);
     button.type = "button";
     button.setAttribute("role", "menuitem");
     button.addEventListener("click", () => {
@@ -3752,7 +3820,7 @@ function mountMoreTools(host, options = {}) {
   const panel = document.querySelector("#account-panel");
   if (!panel)
     return;
-  const label = options.label ?? HEADING[options.locale ?? (/^zh/i.test(document.documentElement.lang || navigator.language || "") ? "zh" : "en")];
+  const label2 = options.label ?? HEADING[options.locale ?? (/^zh/i.test(document.documentElement.lang || navigator.language || "") ? "zh" : "en")];
   const fixed = panel.querySelector("#account-buy-bundle");
   if (fixed)
     fixed.style.display = "none";
@@ -3773,7 +3841,7 @@ function mountMoreTools(host, options = {}) {
     const section = document.createElement("div");
     section.className = "account-tools";
     const heading = document.createElement("p");
-    heading.textContent = label;
+    heading.textContent = label2;
     section.append(heading);
     for (const tool of tools) {
       const button = document.createElement("button");
@@ -3986,6 +4054,523 @@ function clearDemoNote(slot) {
     old.remove();
 }
 
+// src/core/paths.ts
+var HTTP_METHODS = /* @__PURE__ */ new Set(["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]);
+function isHttpMethod(raw) {
+  return HTTP_METHODS.has(raw);
+}
+
+// src/core/http-file.ts
+var VERB_LINE = /^([A-Z][A-Za-z-]*)\s+(\S.*?)(?:\s+HTTP\/[\d.]+)?$/;
+var KNOWN_VERBS = /^(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE|CONNECT|LOCK|UNLOCK|PROPFIND|PROPPATCH|COPY|MOVE|MKCOL|MKCALENDAR|ACL|SEARCH|LIST|SSE|EVENTSOURCE|GRAPHQL|WS|WSS|WEBSOCKET|GRPC|MQTT|AMQP|RSOCKET)$/i;
+var BARE_URL = /^(?:https?:\/\/|\/(?!\/)|\{\{|localhost\b|\d{1,3}(?:\.\d{1,3}){3}|[\w-]+(?:\.[\w-]+)+(?:[:/]|$))\S*$/i;
+var HEADER = /^([A-Za-z0-9!#$%&'*+.^_`|~-]+)\s*:\s*(.*)$/;
+var VARIABLE = /^@([^\s=]+)\s*=\s*(.*)$/;
+var META = /^(?:#+|\/\/+)\s*@([\w-]+)\s*=?\s*(.*)$/;
+function split(text) {
+  const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/);
+  const requests = [];
+  const vars = /* @__PURE__ */ new Map();
+  let at = 0;
+  while (at <= lines.length) {
+    let title;
+    const sep = at < lines.length ? /^#{3,}\s*(.*?)\s*$/.exec(lines[at]) : null;
+    if (sep) {
+      title = sep[1].replace(/#+$/, "").trim() || void 0;
+      at++;
+    }
+    let end = at;
+    while (end < lines.length && !/^#{3,}(?:\s|$|[^#])/.test(lines[end])) end++;
+    const one = readBlock(lines, at, end, vars);
+    if (one) requests.push({ ...one, ...title && { title } });
+    if (end >= lines.length) break;
+    at = end;
+  }
+  return { requests, vars };
+}
+function skipScript(lines, i, end) {
+  const line = lines[i].trim();
+  const close = /^[<>]\s*\{%/.test(line) ? /%\}\s*$/ : /^\{\{(?:[@+]\w*)?\s*$/.test(line) ? /^\s*\}\}\s*$/ : void 0;
+  if (!close) return void 0;
+  for (let k = i; k < end; k++) if (close.test(lines[k]) && (k > i || /%\}\s*$/.test(lines[k]))) return k + 1;
+  return end;
+}
+function readBlock(lines, start, end, vars) {
+  let name;
+  let noRedirect = false;
+  let i = start;
+  const meta = (line2) => {
+    const m = META.exec(line2);
+    if (!m) return;
+    if (m[1].toLowerCase() === "name" && m[2]) name = m[2].trim();
+    if (/^no-redirect$/i.test(m[1])) noRedirect = true;
+  };
+  for (; i < end; i++) {
+    const line2 = lines[i].trim();
+    if (!line2) continue;
+    const after = skipScript(lines, i, end);
+    if (after !== void 0) {
+      i = after - 1;
+      continue;
+    }
+    if (/^(?:#|\/\/)/.test(line2)) {
+      meta(line2);
+      continue;
+    }
+    const v = VARIABLE.exec(line2);
+    if (!v) break;
+    vars.set(v[1], v[2].trim().replace(/\\n/g, "\n"));
+    if (v[1].toLowerCase() === "name") name = v[2].trim();
+  }
+  if (i >= end) return void 0;
+  const first = lines[i].trim();
+  const line = i + 1;
+  const base = { ...name && { name }, line, noRedirect, graphql: false };
+  if (/^curl(?:\.exe)?\s/i.test(first)) return { ...base, ...readCurl(lines.slice(i, end).join("\n")) };
+  const verb = VERB_LINE.exec(first);
+  const named = verb && KNOWN_VERBS.test(verb[1]) ? verb[1].toUpperCase() : void 0;
+  if (!named && !BARE_URL.test(first.replace(/\s+HTTP\/[\d.]+$/, ""))) return void 0;
+  let method = named ?? "GET";
+  let url = named ? verb[2] : first.replace(/\s+HTTP\/[\d.]+$/, "");
+  const headers = [];
+  let graphql = false;
+  let problem;
+  if (method === "SSE" || method === "EVENTSOURCE") {
+    method = "GET";
+    headers.push(["Accept", "text/event-stream"]);
+  } else if (method === "GRAPHQL") {
+    method = "POST";
+    graphql = true;
+  } else if (!isHttpMethod(method)) problem = { code: "method", detail: method };
+  for (i++; i < end && /^\s*[?&]|^\s+\//.test(lines[i]); i++) url += lines[i].trim();
+  url = url.replace(/\s+HTTP\/[\d.]+$/, "");
+  for (; i < end; i++) {
+    const text = lines[i].trim();
+    if (!text) {
+      i++;
+      break;
+    }
+    if (/^(?:#|\/\/)/.test(text)) {
+      meta(text);
+      continue;
+    }
+    const h = HEADER.exec(text);
+    if (!h) break;
+    if (/^x-request-type$/i.test(h[1]) && /^graphql$/i.test(h[2])) graphql = true;
+    else headers.push([h[1], h[2]]);
+  }
+  const body = [];
+  for (; i < end; i++) {
+    const raw = lines[i];
+    const after = skipScript(lines, i, end);
+    if (after !== void 0) {
+      i = after - 1;
+      continue;
+    }
+    if (/^(?:>{1,2}!?\s+\S|<>\s+\S|\?\?\s)/.test(raw)) continue;
+    const file = /^<(?:@\w*)?\s+(\S.*)$/.exec(raw);
+    if (file) problem ??= { code: "bodyFile", detail: file[1].trim() };
+    body.push(raw);
+  }
+  while (body.length && !body[0].trim()) body.shift();
+  while (body.length && !body.at(-1).trim()) body.pop();
+  return { ...base, noRedirect, ...name && { name }, method, url, headers, body, graphql, ...problem && { problem } };
+}
+function readCurl(command) {
+  const args = shellWords(command).slice(1);
+  let method;
+  let url = "";
+  const headers = [];
+  const data = [];
+  let query = false;
+  let json = false;
+  let problem;
+  const WITH_VALUE = /^-(?:[XHdubAeFomxTcKwCrYyzEQtP])$/;
+  const LONG_VALUE = /^--(?:request|header|data(?:-raw|-ascii|-binary|-urlencode)?|json|user|cookie|user-agent|referer|form(?:-string)?|url|output|max-time|connect-timeout|proxy|upload-file|cacert|cert|key|resolve|retry|write-out|cookie-jar|config)$/;
+  for (let i = 0; i < args.length; i++) {
+    let flag = args[i];
+    let value;
+    if (!flag.startsWith("-") || flag === "-") {
+      url ||= flag;
+      continue;
+    }
+    if (/^--[\w-]+=/.test(flag)) [flag, value] = [flag.slice(0, flag.indexOf("=")), flag.slice(flag.indexOf("=") + 1)];
+    else if (/^-[A-Za-z]./.test(flag) && WITH_VALUE.test(flag.slice(0, 2))) [flag, value] = [flag.slice(0, 2), flag.slice(2)];
+    if (value === void 0 && (WITH_VALUE.test(flag) || LONG_VALUE.test(flag))) value = args[++i] ?? "";
+    switch (flag) {
+      case "-X":
+      case "--request":
+        method = value.toUpperCase();
+        break;
+      case "-H":
+      case "--header": {
+        const h = HEADER.exec(value.trim());
+        if (h) headers.push([h[1], h[2]]);
+        break;
+      }
+      case "--json":
+        json = true;
+        data.push(value);
+        break;
+      case "-d":
+      case "--data":
+      case "--data-ascii":
+      case "--data-binary":
+        if (value.startsWith("@")) problem = { code: "bodyFile", detail: value.slice(1) };
+        data.push(value);
+        break;
+      case "--data-raw":
+        data.push(value);
+        break;
+      case "--data-urlencode": {
+        const eq = value.indexOf("=");
+        data.push(eq < 0 ? encodeURIComponent(value) : `${value.slice(0, eq + 1)}${encodeURIComponent(value.slice(eq + 1))}`);
+        break;
+      }
+      case "-F":
+      case "--form":
+      case "--form-string":
+        problem = { code: "form", detail: value };
+        break;
+      case "-T":
+      case "--upload-file":
+        problem = { code: "bodyFile", detail: value };
+        break;
+      case "-u":
+      case "--user":
+        headers.push(["Authorization", `Basic ${value}`]);
+        break;
+      case "-b":
+      case "--cookie":
+        headers.push(["Cookie", value]);
+        break;
+      case "-A":
+      case "--user-agent":
+        headers.push(["User-Agent", value]);
+        break;
+      case "-e":
+      case "--referer":
+        headers.push(["Referer", value]);
+        break;
+      case "-G":
+      case "--get":
+        query = true;
+        break;
+      case "-I":
+      case "--head":
+        method = "HEAD";
+        break;
+      case "--url":
+        url = value;
+        break;
+    }
+  }
+  const has = (name) => headers.some(([k]) => k.toLowerCase() === name);
+  if (query && data.length) url += `${url.includes("?") ? "&" : "?"}${data.splice(0).join("&")}`;
+  if (data.length && !has("content-type")) headers.push(["Content-Type", json ? "application/json" : "application/x-www-form-urlencoded"]);
+  if (json && !has("accept")) headers.push(["Accept", "application/json"]);
+  const verb = method ?? (data.length ? "POST" : "GET");
+  if (!isHttpMethod(verb)) problem ??= { code: "method", detail: verb };
+  return { method: verb, url, headers, body: data.length ? [data.join("&")] : [], ...problem && { problem } };
+}
+function shellWords(text) {
+  const src = text.replace(/[\\^]\r?\n/g, " ");
+  const words = [];
+  let word;
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (/\s/.test(c)) {
+      if (word !== void 0) words.push(word);
+      word = void 0;
+      if (c === "\n" && words.length > 1) break;
+      continue;
+    }
+    word ??= "";
+    if (c === "'" || c === "$" && src[i + 1] === "'") {
+      const ansi = c === "$";
+      if (ansi) i++;
+      for (i++; i < src.length && src[i] !== "'"; i++) {
+        if (ansi && src[i] === "\\") {
+          const e = src[++i];
+          if (e === "u") {
+            word += String.fromCharCode(Number.parseInt(src.slice(i + 1, i + 5), 16));
+            i += 4;
+          } else word += { n: "\n", t: "	", r: "\r" }[e] ?? e;
+        } else word += src[i];
+      }
+    } else if (c === '"') {
+      for (i++; i < src.length && src[i] !== '"'; i++) {
+        if (src[i] === "\\" && /["\\$`]/.test(src[i + 1] ?? "")) i++;
+        word += src[i];
+      }
+    } else if (c === "\\") word += src[++i] ?? "";
+    else word += c;
+  }
+  if (word !== void 0) words.push(word);
+  return words;
+}
+var UNITS = { ms: 1, s: 1e3, m: 6e4, h: 36e5, d: 864e5, w: 6048e5 };
+function offsetDate(now, amount, unit) {
+  const n = Number(amount ?? 0);
+  if (!n || !unit) return now;
+  const out = new Date(now);
+  if (unit === "y") out.setFullYear(out.getFullYear() + n);
+  else if (unit === "M") out.setMonth(out.getMonth() + n);
+  else return new Date(now.getTime() + n * (UNITS[unit] ?? 0));
+  return out;
+}
+function formatDate(date, format, local) {
+  const kind = format.replace(/^["']|["']$/g, "");
+  if (kind === "rfc1123") return date.toUTCString();
+  const pad = (n, width = 2) => String(n).padStart(width, "0");
+  const zone = -date.getTimezoneOffset();
+  const offset = local ? `${zone < 0 ? "-" : "+"}${pad(Math.floor(Math.abs(zone) / 60))}:${pad(Math.abs(zone) % 60)}` : "Z";
+  const get = (name) => local ? date[`get${name}`]() : date[`getUTC${name}`]();
+  const pattern = kind === "iso8601" ? local ? "YYYY-MM-DDTHH:mm:ss.SSSZ" : "YYYY-MM-DDTHH:mm:ss.SSSZ" : kind;
+  return pattern.replace(/\[([^\]]*)\]|YYYY|YY|MM|DD|HH|mm|ss|SSS|Z/g, (token, literal) => {
+    if (literal !== void 0) return literal;
+    switch (token) {
+      case "YYYY":
+        return pad(get("FullYear"), 4);
+      case "YY":
+        return pad(get("FullYear") % 100);
+      case "MM":
+        return pad(get("Month") + 1);
+      case "DD":
+        return pad(get("Date"));
+      case "HH":
+        return pad(get("Hours"));
+      case "mm":
+        return pad(get("Minutes"));
+      case "ss":
+        return pad(get("Seconds"));
+      case "SSS":
+        return pad(get("Milliseconds"), 3);
+      default:
+        return offset;
+    }
+  });
+}
+function jsonPath(body, path) {
+  if (path === "*" || path === "$") return body;
+  if (!path.startsWith("$")) return void 0;
+  let at;
+  try {
+    at = JSON.parse(body);
+  } catch {
+    return void 0;
+  }
+  for (const m of path.slice(1).matchAll(/\.([\w$-]+)|\[(\d+)\]|\[['"]([^'"]+)['"]\]/g)) {
+    const key = m[1] ?? m[2] ?? m[3];
+    if (!at || typeof at !== "object") return void 0;
+    at = at[key];
+  }
+  return at === void 0 ? void 0 : typeof at === "string" ? at : JSON.stringify(at);
+}
+function resolveVariables(text, vars, ctx = {}) {
+  const missing = [];
+  const now = ctx.now ?? /* @__PURE__ */ new Date();
+  const lookup = (raw, trail) => {
+    const expr = raw.trim();
+    if (expr.startsWith("%")) {
+      const plain = lookup(expr.slice(1), trail);
+      return plain === void 0 ? void 0 : encodeURIComponent(plain);
+    }
+    if (vars.has(expr) && !trail.includes(expr)) return fill(vars.get(expr), [...trail, expr]);
+    if (expr.startsWith("$")) {
+      const [head, ...args] = expr.match(/"[^"]*"|'[^']*'|\S+/g);
+      switch (head) {
+        case "$guid":
+        case "$uuid":
+        case "$random.uuid":
+          return crypto.randomUUID();
+        case "$timestamp":
+          return String(Math.floor(offsetDate(now, args[0], args[1]).getTime() / 1e3));
+        case "$isoTimestamp":
+          return now.toISOString();
+        case "$randomInt": {
+          const [lo, hi] = [Number(args[0] ?? 0), Number(args[1] ?? 1e3)];
+          return Number.isFinite(lo) && hi > lo ? String(lo + Math.floor(Math.random() * (hi - lo))) : void 0;
+        }
+        case "$datetime":
+          return formatDate(offsetDate(now, args[1], args[2]), args[0] ?? "iso8601", false);
+        case "$localDatetime":
+          return formatDate(offsetDate(now, args[1], args[2]), args[0] ?? "iso8601", true);
+        default:
+          missing.push({ code: /^\$(?:processEnv|dotenv)$/.test(head) ? "envVariable" : "systemVariable", detail: expr });
+          return void 0;
+      }
+    }
+    const ref = /^([\w-]+)\.(request|response)\.(body|headers)\.(.+)$/.exec(expr);
+    if (ref) {
+      const from = ctx.responses?.get(ref[1])?.[ref[2]];
+      if (!from) {
+        missing.push({ code: "needsResponse", detail: ref[1] });
+        return void 0;
+      }
+      const value = ref[3] === "body" ? jsonPath(from.body, ref[4]) : Object.entries(from.headers).find(([k]) => k.toLowerCase() === ref[4].toLowerCase())?.[1];
+      if (value === void 0) missing.push({ code: "emptyResponseValue", detail: expr });
+      return value;
+    }
+    missing.push({ code: "undefinedVariable", detail: expr });
+    return void 0;
+  };
+  const fill = (value, trail) => value.replace(/\{\{([^{}\n]+)\}\}/g, (full, expr) => lookup(expr, trail) ?? full);
+  return { text: fill(text, []), missing };
+}
+var base64 = (text) => btoa(String.fromCharCode(...new TextEncoder().encode(text)));
+function basicAuth(value) {
+  const m = /^Basic\s+(.+)$/i.exec(value);
+  if (!m) return value;
+  const raw = m[1].trim();
+  const pair = /\s/.test(raw) && !raw.includes(":") ? raw.replace(/\s+/, ":") : raw;
+  return pair.includes(":") ? `Basic ${base64(pair)}` : value;
+}
+function absolute(url, headers) {
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(url) || url.startsWith("{{")) return url;
+  if (url.startsWith("/")) {
+    const host = Object.entries(headers).find(([k]) => k.toLowerCase() === "host")?.[1];
+    return host ? `${/:(?:443|8443)$/.test(host) ? "https" : "http"}://${host}${url}` : url;
+  }
+  return `http://${url}`;
+}
+function parseHttpRequests(rawHttp, variables, ctx = {}) {
+  const { requests, vars } = split(rawHttp);
+  for (const [k, v] of Object.entries(variables ?? {})) vars.set(k, v);
+  return requests.map((raw) => {
+    const missing = [];
+    const fill = (text) => {
+      const out = resolveVariables(text, vars, ctx);
+      missing.push(...out.missing);
+      return out.text;
+    };
+    const headers = {};
+    for (const [name2, value] of raw.headers) {
+      const same = Object.keys(headers).find((k) => k.toLowerCase() === name2.toLowerCase());
+      const text = fill(value);
+      if (same) headers[same] += `${/^cookie$/i.test(name2) ? "; " : ", "}${text}`;
+      else headers[name2] = /^(?:proxy-)?authorization$/i.test(name2) ? basicAuth(text) : text;
+    }
+    const url = absolute(fill(raw.url), headers);
+    const type = Object.entries(headers).find(([k]) => k.toLowerCase() === "content-type")?.[1] ?? "";
+    let body;
+    if (raw.body.length) {
+      const text = resolveVariables(raw.body.join(/x-www-form-urlencoded/i.test(type) ? "" : "\n"), vars, ctx);
+      missing.push(...text.missing.filter((m) => m.code === "needsResponse" || m.code === "envVariable"));
+      body = text.text;
+      if (raw.graphql) {
+        const m = /^([\s\S]*?)(?:\r?\n\s*\r?\n(\{[\s\S]*))?$/.exec(body);
+        let extra;
+        try {
+          extra = m[2] ? JSON.parse(m[2]) : void 0;
+        } catch {
+          extra = void 0;
+        }
+        body = JSON.stringify({ query: (extra === void 0 ? body : m[1]).trim(), ...extra !== void 0 && { variables: extra } });
+        if (!type) headers["Content-Type"] = "application/json";
+      }
+    }
+    const problem = raw.problem ?? missing[0];
+    const name = raw.name ?? raw.title;
+    return {
+      ...name && { name },
+      method: isHttpMethod(raw.method) ? raw.method : "GET",
+      url,
+      headers,
+      ...body !== void 0 && { body },
+      line: raw.line,
+      ...raw.noRedirect && { noRedirect: true },
+      ...problem && { problem }
+    };
+  });
+}
+
+// web/drift-text.ts
+var KINDS = {
+  MISSING_BACKEND_ROUTE: ["\u540E\u7AEF\u6CA1\u6709\u8FD9\u4E2A\u63A5\u53E3", "Missing backend route"],
+  UNDOCUMENTED_ROUTE: ["\u6CA1\u5199\u8FDB\u63A5\u53E3\u6587\u6863", "Undocumented route"],
+  METHOD_MISMATCH: ["\u8BF7\u6C42\u65B9\u6CD5\u4E0D\u4E00\u81F4", "Method mismatch"],
+  FIELD_CASING_DRIFT: ["\u5B57\u6BB5\u5199\u6CD5\u4E0D\u4E00\u81F4", "Field casing"],
+  MISSING_REQUIRED_PARAM: ["\u6F0F\u4F20\u5FC5\u586B\u53C2\u6570", "Missing required param"],
+  RESPONSE_FIELD_DRIFT: ["\u54CD\u5E94\u91CC\u6CA1\u6709\u8FD9\u4E2A\u5B57\u6BB5", "Unknown response field"],
+  UNHANDLED_ERROR_STATUS: ["\u9519\u8BEF\u72B6\u6001\u6CA1\u5904\u7406", "Unhandled error status"]
+};
+var SEVERITIES = { error: ["\u9519\u8BEF", "Error"], warning: ["\u8B66\u544A", "Warning"], info: ["\u63D0\u793A", "Info"] };
+var FRAMEWORKS = {
+  express: "Express",
+  fastify: "Fastify",
+  koa: "Koa",
+  hono: "Hono",
+  nextjs: "Next.js",
+  nestjs: "NestJS",
+  nitro: "Nitro",
+  sveltekit: "SvelteKit",
+  fastapi: "FastAPI",
+  flask: "Flask",
+  gin: "Gin",
+  echo: "Echo",
+  fiber: "Fiber",
+  chi: "Chi",
+  nethttp: "net/http",
+  spring: "Spring"
+};
+var CLIENTS = { fetch: "fetch", axios: "axios", http: "HTTP client", swr: "SWR", eventsource: "EventSource", jquery: "jQuery" };
+var kindLabel = (kind, locale) => KINDS[kind][locale === "zh" ? 0 : 1];
+var severityLabel = (severity, locale) => SEVERITIES[severity][locale === "zh" ? 0 : 1];
+var frameworkLabel = (framework) => FRAMEWORKS[framework] ?? framework;
+var clientLabel = (client, locale) => client === "http" && locale === "zh" ? "HTTP \u5BA2\u6237\u7AEF" : CLIENTS[client] ?? client;
+var ZH = {
+  method: (d) => [`${d.at} \u8C03\u7528\u7684\u662F ${d.called}\uFF0C\u540E\u7AEF\u6216\u63A5\u53E3\u6587\u6863\u91CC\u5B9A\u4E49\u7684\u662F ${d.defined}\u3002`, `\u628A ${d.at} \u7684\u8BF7\u6C42\u65B9\u6CD5\u6539\u6210\u548C ${d.defined} \u4E00\u81F4\u3002`],
+  missingCaller: (d, f) => [`${d.at} \u8C03\u7528\u4E86 ${f.method} ${f.path}\uFF0C\u540E\u7AEF\u6CA1\u6709\u5BF9\u5E94\u7684\u63A5\u53E3\u3002`, "\u5728\u540E\u7AEF\u8865\u4E0A\u8FD9\u4E2A\u63A5\u53E3\uFF0C\u6216\u5220\u6389\u8FD9\u5904\u8FC7\u671F\u7684\u8C03\u7528\u3002"],
+  missingCallerBase: (d, f) => [`${d.at} \u8C03\u7528\u4E86 ${f.method} ${f.path}\uFF0C\u540E\u7AEF\u6CA1\u6709\u5BF9\u5E94\u7684\u63A5\u53E3\u3002\u5730\u5740\u5F00\u5934\u662F\u53D8\u91CF\uFF0C\u4E5F\u53EF\u80FD\u662F\u522B\u7684\u670D\u52A1\u3002`, "\u786E\u8BA4\u8FD9\u4E2A\u5730\u5740\u6307\u5411\u54EA\u4E2A\u670D\u52A1\uFF1B\u5982\u679C\u5C31\u662F\u672C\u9879\u76EE\uFF0C\u8865\u4E0A\u63A5\u53E3\u6216\u6539\u6B63\u5730\u5740\u3002"],
+  undocumentedCaller: (d, f) => [`${d.at} \u8C03\u7528\u4E86 ${f.method} ${f.path}\uFF0C\u63A5\u53E3\u6587\u6863\u201C${d.spec}\u201D\u91CC\u6CA1\u6709\u3002`, "\u628A\u5B83\u8865\u8FDB\u63A5\u53E3\u6587\u6863\uFF0C\u6216\u6539\u6B63\u8FD9\u5904\u7684\u5730\u5740\u3002"],
+  missingSpec: (_d, f) => [`\u63A5\u53E3\u6587\u6863\u91CC\u6709 ${f.method} ${f.path}\uFF0C\u540E\u7AEF\u6CA1\u6709\u5B9E\u73B0\u3002`, "\u5728\u540E\u7AEF\u5B9E\u73B0\u5B83\uFF0C\u6216\u4ECE\u63A5\u53E3\u6587\u6863\u91CC\u5220\u6389\u3002"],
+  undocumented: (d, f) => [`\u540E\u7AEF\u6709 ${f.method} ${f.path}\uFF0C\u63A5\u53E3\u6587\u6863\u201C${d.spec}\u201D\u91CC\u6CA1\u6709\u3002`, "\u5728\u63A5\u53E3\u6587\u6863\u7684 paths \u91CC\u8865\u4E0A\u5B83\u3002"],
+  casingSpecRequest: (d) => [`\u8BF7\u6C42\u5B57\u6BB5\u540E\u7AEF\u5199\u4F5C ${d.backend}\uFF0C\u63A5\u53E3\u6587\u6863\u5199\u4F5C ${d.spec}\u3002`, `\u4E24\u8FB9\u7EDF\u4E00\u6210 ${d.spec}\u3002`],
+  casingSpecResponse: (d) => [`\u54CD\u5E94\u5B57\u6BB5\u540E\u7AEF\u5199\u4F5C ${d.backend}\uFF0C\u63A5\u53E3\u6587\u6863\u5199\u4F5C ${d.spec}\u3002`, `\u4E24\u8FB9\u7EDF\u4E00\u6210 ${d.spec}\u3002`],
+  casingRequest: (d) => [`${d.at} \u53D1\u9001\u7684\u5B57\u6BB5\u662F ${d.sent}\uFF0C\u63A5\u53E3\u8981\u7684\u662F ${d.expected}\u3002`, `\u628A ${d.sent} \u6539\u6210 ${d.expected}\uFF0C\u6216\u5728\u53D1\u9001\u524D\u505A\u4E00\u6B21\u5B57\u6BB5\u8F6C\u6362\u3002`],
+  casingResponse: (d) => [`\u63A5\u53E3\u8FD4\u56DE\u7684\u5B57\u6BB5\u662F ${d.returned}\uFF0C${d.at} \u8BFB\u7684\u662F ${d.read}\u3002`, `\u6539\u6210\u8BFB\u53D6 ${d.returned}\u3002`],
+  missingQuery: (d) => [`${d.at} \u6CA1\u6709\u4F20\u5FC5\u586B\u7684\u67E5\u8BE2\u53C2\u6570 ${d.field}\u3002`, `\u5728\u8FD9\u5904\u7684\u67E5\u8BE2\u53C2\u6570\u91CC\u52A0\u4E0A ${d.field}\u3002`],
+  missingField: (d) => [`${d.at} \u7684\u8BF7\u6C42\u4F53\u91CC\u6CA1\u6709\u5FC5\u586B\u5B57\u6BB5 ${d.field}\u3002`, `\u5728\u8FD9\u5904\u7684\u8BF7\u6C42\u4F53\u91CC\u52A0\u4E0A ${d.field}\u3002`],
+  responseField: (d) => [`${d.at} \u8BFB\u53D6\u4E86\u54CD\u5E94\u5B57\u6BB5 ${d.field}\uFF0C\u540E\u7AEF\u548C\u63A5\u53E3\u6587\u6863\u91CC\u90FD\u6CA1\u6709\u3002`, `\u786E\u8BA4\u662F\u54CD\u5E94\u91CC\u6F0F\u4E86 ${d.field}\uFF0C\u8FD8\u662F\u8FD9\u5904\u8BFB\u9519\u4E86\u3002`],
+  unhandled: (d) => [`\u8FD9\u4E2A\u63A5\u53E3\u4F1A\u8FD4\u56DE ${d.status}\uFF0C${d.at} \u6CA1\u6709\u5904\u7406\u3002`, "\u5728\u8FD9\u5904\u68C0\u67E5\u54CD\u5E94\u72B6\u6001\uFF0C\u4F8B\u5982 if (!res.ok)\u3002"]
+};
+function findingText(f, locale) {
+  const zh = locale === "zh" && f.detail ? ZH[f.detail.variant] : void 0;
+  return zh ? zh(f.detail, f) : [f.message, f.suggestion];
+}
+var ZH_NOTES = [
+  [/^(\d+) \$ref\(s\) point to a web address/, (m) => `\u89C4\u8303\u91CC\u6709 ${m[1]} \u5904\u5F15\u7528\u6307\u5411\u7F51\u5740\uFF0C\u6CA1\u6709\u8054\u7F51\u4E0B\u8F7D\u3002`],
+  [/^(\d+) referenced file\(s\) could not be read: (.*?)\.?$/, (m) => `\u89C4\u8303\u5F15\u7528\u7684 ${m[1]} \u4E2A\u6587\u4EF6\u8BFB\u4E0D\u5230\uFF1A${m[2]}`],
+  [/^(\d+) file\(s\) have syntax errors and were skipped: (.*?)\.?$/, (m) => `${m[1]} \u4E2A\u6587\u4EF6\u6709\u8BED\u6CD5\u9519\u8BEF\uFF0C\u5DF2\u8DF3\u8FC7\uFF1A${m[2]}`],
+  [/^(\d+) request\(s\) build their whole address/, (m) => `${m[1]} \u5904\u8BF7\u6C42\u7684\u5730\u5740\u5728\u8FD0\u884C\u65F6\u624D\u62FC\u51FA\u6765\uFF0C\u6CA1\u6CD5\u6BD4\u5BF9\u3002`],
+  [/^Skipped (\d+) oversized/, (m) => `\u8DF3\u8FC7\u4E86 ${m[1]} \u4E2A\u592A\u5927\u6216\u8BFB\u4E0D\u51FA\u6765\u7684\u6587\u4EF6\u3002`],
+  [/^Stopped after (\d+) files; (\d+) more/, (m) => `\u8BFB\u5230 ${m[1]} \u4E2A\u6587\u4EF6\u540E\u505C\u4E0B\uFF0C\u8FD8\u6709 ${m[2]} \u4E2A\u6CA1\u8BFB\u3002\u628A\u5DE5\u4F5C\u533A\u8DEF\u5F84\u6307\u5230\u5B50\u76EE\u5F55\u53EF\u4EE5\u67E5\u5B8C\u3002`]
+];
+function noteText(note, locale) {
+  if (locale === "en") return note.text;
+  const d = note.detail;
+  switch (note.code) {
+    case "external":
+      return `${d.count} \u5904\u8C03\u7528\u53D1\u5F80\u522B\u7684\u670D\u52A1\uFF08${d.hosts}\uFF09\uFF0C\u4E0D\u53C2\u4E0E\u6BD4\u5BF9\u3002`;
+    case "specNoOverlap":
+      return `\u63A5\u53E3\u6587\u6863\u91CC\u7684 ${d.count} \u4E2A\u63A5\u53E3\u548C\u8FD9\u91CC\u7684\u540E\u7AEF\u8DEF\u7531\u4E00\u4E2A\u90FD\u5BF9\u4E0D\u4E0A\uFF0C\u6240\u4EE5\u53EA\u5217\u51FA\u6765\u3001\u4E0D\u4E92\u76F8\u6BD4\u5BF9\u3002\u53EF\u80FD\u662F\u53E6\u4E00\u4E2A\u670D\u52A1\u7684\u6587\u6863\uFF0C\u6216\u8005\u8DEF\u7531\u5728\u6784\u5EFA\u65F6\u624D\u751F\u6210\u3002`;
+    case "specChosen":
+      return `\u627E\u5230 ${d.count} \u4EFD OpenAPI \u6587\u4EF6\uFF0C\u7528\u7684\u662F\u5BF9\u5F97\u4E0A\u6700\u591A\u7684 ${d.file}\u3002`;
+    case "specPrefix":
+    case "callPrefix": {
+      const who = note.code === "specPrefix" ? "\u63A5\u53E3\u6587\u6863\u91CC\u7684\u8DEF\u5F84" : "\u524D\u7AEF\u8C03\u7528\u7684\u8DEF\u5F84";
+      return d.mode === "add" ? `${who}\u524D\u9762\u8865\u4E0A ${d.prefix} \u540E\u518D\u6BD4\u5BF9\uFF0C\u8FD9\u6837\u80FD\u5BF9\u4E0A ${d.count} \u4E2A\u8DEF\u5F84\u3002` : `${who}\u53BB\u6389\u5F00\u5934\u7684 ${d.prefix} \u540E\u518D\u6BD4\u5BF9\uFF0C\u8FD9\u6837\u80FD\u5BF9\u4E0A ${d.count} \u4E2A\u8DEF\u5F84\u3002`;
+    }
+    default:
+      for (const [re, say] of ZH_NOTES) {
+        const m = re.exec(note.text);
+        if (m) return say(m);
+      }
+      return note.text;
+  }
+}
+
 // web/page.ts
 var OWN_ACCOUNT_TEXT = {
   zh: {
@@ -4019,58 +4604,63 @@ var TEXT2 = {
   zh: {
     title: "PactPulse \u2014 \u672C\u5730\u63A5\u53E3\u8C03\u8BD5\u4E0E\u5951\u7EA6\u9632\u6F02\u79FB\u5DE5\u4F5C\u53F0",
     repoLabel: "\u5DE5\u4F5C\u533A\u8DEF\u5F84",
-    repoPlaceholder: "/path/to/repo\uFF08\u7559\u7A7A\u6216\u70B9\u4E00\u952E\u8BD5\u73A9\uFF09",
-    specLabel: "OpenAPI \u8DEF\u5F84\uFF08\u53EF\u9009\uFF09",
+    repoPlaceholder: "\u9879\u76EE\u6587\u4EF6\u5939\u7684\u5B8C\u6574\u8DEF\u5F84",
+    specLabel: "OpenAPI \u6587\u4EF6\uFF08\u53EF\u9009\uFF0C\u7559\u7A7A\u81EA\u52A8\u627E\uFF09",
     specPlaceholder: "openapi.yaml / openapi.json",
-    checkDriftBtn: "\u4E09\u7AEF\u5951\u7EA6\u9632\u6F02\u79FB\u68C0\u67E5",
+    checkDriftBtn: "\u68C0\u67E5\u4E09\u7AEF\u5951\u7EA6",
     tryExampleBtn: "\u4E00\u952E\u8BD5\u73A9\u793A\u4F8B",
-    idleBanner: "\u8F93\u5165\u4ED3\u5E93\u8DEF\u5F84\u6216\u70B9\u51FB\u300C\u4E00\u952E\u8BD5\u73A9\u793A\u4F8B\u300D\uFF0C\u7ACB\u5373\u751F\u6210 Backend \u2194 OpenAPI \u2194 Frontend \u5951\u7EA6\u5BF9\u9F50\u62A5\u544A\u3002",
-    scanningBanner: "\u6B63\u5728\u626B\u63CF\u4ED3\u5E93\u8DEF\u7531\u3001OpenAPI \u89C4\u8303\u4E0E\u524D\u7AEF\u8C03\u7528\u65B9...",
-    driftSummary: "\u5BF9\u9F50\u8DEF\u7531 {aligned}/{total} \xB7 \u9519\u8BEF {errors} \xB7 \u8B66\u544A {warnings}",
+    idleBanner: "\u586B\u597D\u5DE5\u4F5C\u533A\u8DEF\u5F84\u540E\u70B9\u300C\u68C0\u67E5\u4E09\u7AEF\u5951\u7EA6\u300D\uFF0C\u770B\u540E\u7AEF\u8DEF\u7531\u3001\u63A5\u53E3\u6587\u6863\u548C\u524D\u7AEF\u8C03\u7528\u54EA\u91CC\u5BF9\u4E0D\u4E0A\uFF1B\u4E5F\u53EF\u4EE5\u5148\u70B9\u300C\u4E00\u952E\u8BD5\u73A9\u793A\u4F8B\u300D\u3002",
+    scanningBanner: "\u6B63\u5728\u8BFB\u53D6\u540E\u7AEF\u8DEF\u7531\u3001\u63A5\u53E3\u6587\u6863\u548C\u524D\u7AEF\u8C03\u7528\u2026",
+    driftSummary: "\u5BF9\u9F50\u63A5\u53E3 {aligned}/{total} \xB7 \u9519\u8BEF {errors} \xB7 \u8B66\u544A {warnings}",
     syncScore: "\u540C\u6B65\u5206 {score}/100",
     noScore: "\u65E0\u540C\u6B65\u5206",
     nothingToCompare: "\u6CA1\u6709\u53EF\u6BD4\u5BF9\u7684\u5185\u5BB9\uFF1A\u5728 {files} \u4E2A\u6587\u4EF6\u91CC\u626B\u5230 {backend} \u4E2A\u540E\u7AEF\u8DEF\u7531\u3001{openapi} \u4E2A OpenAPI \u63A5\u53E3\u3001{frontend} \u5904\u524D\u7AEF\u8C03\u7528\u3002\u4E09\u8005\u81F3\u5C11\u8981\u6709\u4E24\u7C7B\u624D\u80FD\u6BD4\u5BF9\uFF0C\u8BF7\u68C0\u67E5\u4ED3\u5E93\u8DEF\u5F84\u6216\u6307\u5B9A OpenAPI \u6587\u4EF6\u3002",
-    matrixHeading: "\u4E09\u7AEF\u5951\u7EA6\u5BF9\u9F50\u77E9\u9635\uFF08Backend \u2194 OpenAPI \u2194 Frontend\uFF09",
-    copyBriefBtn: "\u590D\u5236 Agent \u7B80\u62A5",
+    resultHeading: "\u68C0\u67E5\u7ED3\u679C",
+    checked: "\u68C0\u67E5\u5B8C\u6210\uFF0C\u8BFB\u4E86 {files} \u4E2A\u6587\u4EF6\uFF0C\u7ED3\u679C\u5728\u4E0B\u65B9\u3002",
+    matrixHeading: "\u4E09\u7AEF\u5951\u7EA6\u5BF9\u9F50\u77E9\u9635",
+    copyBriefBtn: "\u590D\u5236\u7ED9\u667A\u80FD\u4F53\u7684\u7B80\u62A5",
     colMethod: "\u65B9\u6CD5 / \u8DEF\u5F84",
     colBackend: "\u540E\u7AEF\u8DEF\u7531",
-    colOpenApi: "OpenAPI 3.x",
-    colFrontend: "\u524D\u7AEF\u8C03\u7528\u65B9",
+    colOpenApi: "\u63A5\u53E3\u6587\u6863",
+    colFrontend: "\u524D\u7AEF\u8C03\u7528",
     colStatus: "\u5BF9\u9F50\u72B6\u6001",
-    findingsHeading: "\u6F02\u79FB\u660E\u7EC6\u4E0E\u4FEE\u590D\u5EFA\u8BAE",
-    noFindings: "\u672A\u68C0\u6D4B\u5230\u5951\u7EA6\u6F02\u79FB\uFF0C\u4E09\u7AEF\u5168\u90E8\u5BF9\u9F50\uFF01",
-    briefSummary: "\u9884\u89C8 <pactpulse_brief> \u667A\u80FD\u4F53\u4FEE\u590D\u6458\u8981",
-    runnerHeading: "\u672C\u5730 .http / REST & SSE \u8C03\u8BD5\u53F0",
-    httpPlaceholder: "\u8F93\u5165 .http \u8BF7\u6C42\u5757\uFF08\u652F\u6301 ### \u5206\u9694\u3001Authorization \u81EA\u52A8\u8131\u654F\u4E0E SSE \u6D41\u5F0F\u54CD\u5E94\uFF09",
+    findingsHeading: "\u95EE\u9898\u548C\u6539\u6CD5",
+    noFindings: "\u6CA1\u6709\u53D1\u73B0\u5BF9\u4E0D\u4E0A\u7684\u5730\u65B9\uFF0C\u4E09\u7AEF\u4E00\u81F4\u3002",
+    briefSummary: "\u67E5\u770B\u7ED9\u667A\u80FD\u4F53\u7684\u7B80\u62A5",
+    runnerHeading: "\u63A5\u53E3\u8C03\u8BD5\u53F0",
+    httpLabel: "\u8BF7\u6C42\u5185\u5BB9",
+    demoCheckout: "\u4E0B\u5355\uFF08\u8BF7\u6C42\u5934\u91CC\u7684\u5BC6\u94A5\u4F1A\u906E\u4F4F\uFF09",
+    demoStream: "\u8BA2\u9605\u8BA2\u5355\u4E8B\u4EF6\u6D41\uFF08SSE\uFF09",
+    httpPlaceholder: "\u5199\u4E00\u4E2A\u8BF7\u6C42\uFF0C\u4F8B\u5982\uFF1A\nGET http://127.0.0.1:3000/health\n\n\u652F\u6301 .http \u8BED\u6CD5\uFF08### \u5206\u9694\u3001@\u53D8\u91CF\u3001{{$guid}}\uFF09\uFF0C\u4E5F\u53EF\u4EE5\u76F4\u63A5\u7C98\u8D34 cURL",
     sendRequestBtn: "\u53D1\u9001\u8BF7\u6C42",
-    secretMaskHint: "\u8BF7\u6C42\u5934 Authorization / x-api-key \u81EA\u52A8\u8131\u654F\u5C55\u793A",
-    maskedHeadersLabel: "\u5DF2\u8131\u654F\u8BF7\u6C42\u5934",
+    secretMaskHint: "{key} \u4E5F\u80FD\u53D1\u9001 \xB7 \u8BF7\u6C42\u5934\u91CC\u7684\u5BC6\u94A5\u53EA\u663E\u793A ****",
+    maskedHeadersLabel: "\u53D1\u51FA\u7684\u8BF7\u6C42\u5934\uFF08\u5BC6\u94A5\u5DF2\u906E\uFF09",
     responseBodyLabel: "\u54CD\u5E94\u6B63\u6587",
     sseTimelineLabel: "SSE \u4E8B\u4EF6\u65F6\u95F4\u8F74",
-    mockHeading: "\u672C\u5730\u786E\u5B9A\u6027 Mock \u5F15\u64CE\uFF08127.0.0.1\uFF09",
+    mockHeading: "\u672C\u673A Mock \u670D\u52A1",
     mockStopped: "\u672A\u542F\u52A8",
     mockRunning: "\u8FD0\u884C\u4E2D ({n} \u8DEF\u7531)",
     mockToggleStart: "\u542F\u52A8\u672C\u5730 Mock",
     mockToggleStop: "\u505C\u6B62\u672C\u5730 Mock",
-    mockPreviewLabel: "Schema \u786E\u5B9A\u6027 Fixture \u9884\u89C8",
+    mockPreviewLabel: "\u54CD\u5E94\u9884\u89C8",
     mockPreviewBtn: "\u9884\u89C8",
     mockSendBtn: "\u586B\u5165\u8C03\u8BD5\u53F0",
     statusSynced: "\u5DF2\u5BF9\u9F50",
-    statusDrifted: "\u5B57\u6BB5\u6F02\u79FB",
-    statusMissingBackend: "\u7F3A\u5C11\u540E\u7AEF",
-    statusUndocumented: "\u672A\u5165\u6587\u6863",
-    statusMethodMismatch: "\u65B9\u6CD5\u51B2\u7A81",
-    missing: "\u7F3A\u5931",
-    briefCopied: "\u5DF2\u590D\u5236 <pactpulse_brief> \u5230\u526A\u8D34\u677F",
+    statusDrifted: "\u6709\u51FA\u5165",
+    statusMissingBackend: "\u540E\u7AEF\u6CA1\u6709",
+    statusUndocumented: "\u6587\u6863\u6CA1\u6709",
+    statusMethodMismatch: "\u65B9\u6CD5\u4E0D\u4E00\u81F4",
+    missing: "\u6CA1\u6709",
+    briefCopied: "\u5DF2\u590D\u5236\uFF0C\u7C98\u8D34\u7ED9\u667A\u80FD\u4F53\u5373\u53EF",
     requestFailed: "\u8BF7\u6C42\u5931\u8D25\uFF1A{error}",
     emptyHttp: "\u5148\u5728\u4E0A\u9762\u5199\u4E00\u4E2A\u8BF7\u6C42\uFF0C\u4F8B\u5982 GET http://127.0.0.1:3000/health\uFF0C\u6216\u70B9\u300C\u4E00\u952E\u8BD5\u73A9\u793A\u4F8B\u300D\u586B\u5165\u4E00\u4EFD\u3002",
     needPro: "\u514D\u8D39\u6B21\u6570\u5DF2\u7528\u5B8C\uFF0C\u5904\u7406\u65B0\u5DE5\u7A0B\u9700\u8981\u5F00\u901A Pro\u3002",
-    demoLoaded: "\u5DF2\u52A0\u8F7D\u7535\u5546\u7ED3\u7B97\u4E0E SSE \u793A\u4F8B\uFF08\u542B\u5B57\u6BB5\u5927\u5C0F\u5199\u6F02\u79FB\u3001\u5FC5\u586B\u53C2\u6570\u7F3A\u5931\u4E0E 409 \u672A\u5904\u7406\uFF09\u3002",
+    demoLoaded: "\u8FD9\u662F\u5185\u7F6E\u7684\u7535\u5546\u4E0B\u5355\u793A\u4F8B\uFF1A\u91CC\u9762\u6709\u5B57\u6BB5\u5927\u5C0F\u5199\u4E0D\u4E00\u81F4\u3001\u6F0F\u4F20\u5FC5\u586B\u53C2\u6570\u3001409 \u6CA1\u5904\u7406\u7B49\u95EE\u9898\u3002",
     needRepo: "\u5148\u586B\u5DE5\u4F5C\u533A\u8DEF\u5F84\uFF0C\u6216\u70B9\u300C\u4E00\u952E\u8BD5\u73A9\u793A\u4F8B\u300D\u3002",
     uploadSpecBtn: "\u4E0A\u4F20 OpenAPI \u6587\u4EF6",
     removeFileBtn: "\u79FB\u9664\u6587\u4EF6",
     dropHint: "\u4E5F\u53EF\u4EE5\u628A .json / .yaml \u6587\u4EF6\u62D6\u5230\u8FD9\u91CC",
-    specLoaded: "\u5DF2\u8BFB\u5165 {name}\uFF1A{n} \u4E2A\u63A5\u53E3\u3002\u53F3\u4E0B\u65B9\u53EF\u76F4\u63A5\u8D77 Mock\uFF1B\u586B\u597D\u5DE5\u4F5C\u533A\u8DEF\u5F84\u540E\u53EF\u505A\u4E09\u7AEF\u68C0\u67E5\u3002",
+    specLoaded: "\u5DF2\u8BFB\u5165 {name}\uFF1A{n} \u4E2A\u63A5\u53E3\u3002\u73B0\u5728\u53EF\u4EE5\u542F\u52A8 Mock\uFF1B\u586B\u597D\u5DE5\u4F5C\u533A\u8DEF\u5F84\u540E\u53EF\u4EE5\u68C0\u67E5\u4E09\u7AEF\u5951\u7EA6\u3002",
     fileTooLarge: "{name} \u592A\u5927\uFF08\u4E0A\u9650 900 KB\uFF09\u3002",
     openHttpBtn: "\u8F7D\u5165 .http \u6587\u4EF6",
     historyBtn: "\u8BF7\u6C42\u5386\u53F2",
@@ -4078,6 +4668,7 @@ var TEXT2 = {
     historyClearBtn: "\u6E05\u7A7A\u5386\u53F2",
     historyEmpty: "\u8FD8\u6CA1\u6709\u53D1\u8FC7\u8BF7\u6C42\u3002",
     reuseBtn: "\u586B\u56DE\u8C03\u8BD5\u53F0",
+    reuseDone: "\u5DF2\u586B\u56DE\u8C03\u8BD5\u53F0",
     reuseHint: "\u5DF2\u586B\u56DE\u3002\u5386\u53F2\u91CC\u7684\u5BC6\u94A5\u662F ****\uFF0C\u53D1\u9001\u524D\u8981\u91CD\u65B0\u586B\u4E0A\u3002",
     copyResponseBtn: "\u590D\u5236\u54CD\u5E94",
     recordMockBtn: "\u8BBE\u4E3A Mock",
@@ -4086,7 +4677,7 @@ var TEXT2 = {
     notSaved: "\u8FD9\u6761\u54CD\u5E94\u6CA1\u80FD\u5B58\u8FDB\u5386\u53F2\uFF0C\u65E0\u6CD5\u8BBE\u4E3A Mock\u3002",
     recordedTag: "\u5F55\u5236",
     mockFromUpload: "\u542F\u52A8\u65F6\u4F7F\u7528\uFF1A\u4E0A\u4F20\u7684\u6587\u4EF6 {name}",
-    mockFromPath: "\u542F\u52A8\u65F6\u4F7F\u7528\uFF1A\u4E0A\u65B9\u7684 OpenAPI \u8DEF\u5F84 {path}",
+    mockFromPath: "\u542F\u52A8\u65F6\u4F7F\u7528\uFF1A{path}",
     mockFromRepo: "\u542F\u52A8\u65F6\u4F7F\u7528\uFF1A\u4E0A\u65B9\u5DE5\u4F5C\u533A\u8DEF\u5F84\u91CC\u627E\u5230\u7684 OpenAPI \u6587\u4EF6",
     mockFromDemo: "\u542F\u52A8\u65F6\u4F7F\u7528\uFF1A\u5185\u7F6E\u793A\u4F8B\u89C4\u8303",
     mockServing: "\u5F53\u524D\u8DEF\u7531\u6765\u81EA\uFF1A{source}",
@@ -4096,52 +4687,94 @@ var TEXT2 = {
     err_repoNotDir: "\u8FD9\u4E2A\u8DEF\u5F84\u662F\u6587\u4EF6\uFF0C\u4E0D\u662F\u6587\u4EF6\u5939\uFF1A{detail}",
     err_specMissing: "\u627E\u4E0D\u5230 OpenAPI \u6587\u4EF6\uFF1A{detail}",
     err_noSpec: "\u6CA1\u6709\u627E\u5230 OpenAPI \u6587\u4EF6\u3002\u8BF7\u586B\u5199 OpenAPI \u8DEF\u5F84\u6216\u4E0A\u4F20\u6587\u4EF6\uFF0C\u4E5F\u53EF\u4EE5\u70B9\u300C\u4E00\u952E\u8BD5\u73A9\u793A\u4F8B\u300D\u3002",
-    err_badSpec: "\u8BFB\u4E0D\u61C2\u8FD9\u4E2A OpenAPI \u6587\u4EF6\uFF1A{detail}\u3002\u9700\u8981 OpenAPI 3.x \u7684 JSON \u6216 YAML\u3002",
-    err_emptySpec: "{detail} \u91CC\u6CA1\u6709\u4EFB\u4F55\u63A5\u53E3\uFF08\u7F3A\u5C11 paths\uFF09\u3002\u9700\u8981 OpenAPI 3.x \u7684 JSON \u6216 YAML\u3002",
+    err_badSpec: "\u8BFB\u4E0D\u61C2\u8FD9\u4E2A OpenAPI \u6587\u4EF6\uFF1A{detail}\u3002\u9700\u8981 OpenAPI 3.x \u6216 Swagger 2.0 \u7684 JSON\u3001YAML \u6587\u4EF6\u3002",
+    err_emptySpec: "{detail} \u91CC\u6CA1\u6709\u4EFB\u4F55\u63A5\u53E3\uFF08\u7F3A\u5C11 paths\uFF09\u3002\u9700\u8981 OpenAPI 3.x \u6216 Swagger 2.0 \u7684 JSON\u3001YAML \u6587\u4EF6\u3002",
     err_badRequestText: "\u6CA1\u6CD5\u4ECE\u8FD9\u6BB5\u6587\u5B57\u91CC\u8BFB\u51FA\u8BF7\u6C42\u3002\u7B2C\u4E00\u884C\u8981\u50CF GET http://127.0.0.1:3000/health \u8FD9\u6837\u3002",
     err_badUrl: "\u8BF7\u6C42\u5730\u5740\u683C\u5F0F\u4E0D\u5BF9\uFF1A{detail}",
     err_protocol: "\u53EA\u652F\u6301 http:// \u548C https:// \u5730\u5740\u3002",
     err_unreachable: "\u8FDE\u4E0D\u4E0A {detail}",
+    whyJoin: "\uFF1A",
+    whyRefused: "\u8FD9\u4E2A\u7AEF\u53E3\u4E0A\u6CA1\u6709\u670D\u52A1\u5728\u8FD0\u884C\uFF08ECONNREFUSED\uFF09",
+    whyNoHost: "\u627E\u4E0D\u5230\u8FD9\u4E2A\u4E3B\u673A\u540D\uFF08ENOTFOUND\uFF09",
+    whyReset: "\u8FDE\u63A5\u88AB\u5BF9\u65B9\u65AD\u5F00\uFF08ECONNRESET\uFF09",
+    whyBadPort: "\u8FD9\u4E2A\u7AEF\u53E3\u88AB fetch \u6807\u51C6\u7981\u7528\uFF0C\u8BF7\u7ED9\u670D\u52A1\u6362\u4E00\u4E2A\u7AEF\u53E3",
+    whyTimeout: "\u7B49\u4E86 10 \u79D2\u6CA1\u6709\u56DE\u5E94",
     err_noRecord: "\u8FD8\u6CA1\u6709\u5F55\u5230\u54CD\u5E94\uFF0C\u5148\u53D1\u9001\u4E00\u4E2A\u8BF7\u6C42\u3002",
+    filterAll: "\u5168\u90E8 {n}",
+    filterIssues: "\u6709\u95EE\u9898 {n}",
+    filterPlaceholder: "\u6309\u8DEF\u5F84\u6216\u6587\u4EF6\u7B5B\u9009",
+    filterLabel: "\u7B5B\u9009\u63A5\u53E3",
+    noMatch: "\u6CA1\u6709\u7B26\u5408\u7B5B\u9009\u7684\u63A5\u53E3\u3002",
+    showMore: "\u518D\u663E\u793A {n} \u6761",
+    specUsed: "\u63A5\u53E3\u6587\u6863\uFF1A{file}",
+    specNone: "\u6CA1\u6709\u627E\u5230\u63A5\u53E3\u6587\u6863\uFF0C\u53EA\u6BD4\u5BF9\u4E86\u540E\u7AEF\u548C\u524D\u7AEF\u3002",
+    requestPicker: "\u9009\u62E9\u8981\u53D1\u9001\u7684\u8BF7\u6C42",
+    sending: "\u53D1\u9001\u4E2D\u2026",
+    checking: "\u68C0\u67E5\u4E2D\u2026",
+    starting: "\u542F\u52A8\u4E2D\u2026",
+    responseHeadersLabel: "\u54CD\u5E94\u5934",
+    stoppedTimeout: "\u5230 10 \u79D2\u8FD8\u6CA1\u7ED3\u675F\uFF0C\u5148\u663E\u793A\u5DF2\u7ECF\u6536\u5230\u7684 {n}\u3002",
+    stoppedSize: "\u54CD\u5E94\u8D85\u8FC7 8 MB\uFF0C\u53EA\u663E\u793A\u5F00\u5934\u3002",
+    nEvents: "{n} \u4E2A\u4E8B\u4EF6",
+    nBytes: "{n} \u5B57\u8282",
+    binaryBody: "\u4E0D\u662F\u6587\u672C\uFF08{type}\uFF0C{size}\uFF09\uFF0C\u4E0D\u663E\u793A\u5185\u5BB9\u3002",
+    emptyBody: "\uFF08\u6CA1\u6709\u54CD\u5E94\u6B63\u6587\uFF09",
+    copyUrlBtn: "\u590D\u5236\u5730\u5740",
+    mockHint: "\u672C\u673A\u7F51\u9875\u53EF\u4EE5\u76F4\u63A5\u8C03\u7528\u3002\u8981\u770B\u522B\u7684\u72B6\u6001\uFF0C\u5728\u5730\u5740\u540E\u52A0 `?_mockStatus=409`\u3002",
+    err_bodyFile: "\u8BF7\u6C42\u4F53\u5F15\u7528\u4E86\u6587\u4EF6 {detail}\u3002\u8BF7\u628A\u6587\u4EF6\u5185\u5BB9\u76F4\u63A5\u8D34\u8FDB\u6765\uFF0C\u8FD9\u91CC\u4E0D\u8BFB\u53D6\u8BF7\u6C42\u91CC\u5199\u7684\u6587\u4EF6\u3002",
+    err_form: "\u4E0D\u652F\u6301\u4E0A\u4F20\u6587\u4EF6\u7684\u8868\u5355\uFF08curl -F\uFF09\u3002\u8BF7\u6539\u7528 JSON \u6216 url \u7F16\u7801\u7684\u8BF7\u6C42\u4F53\u3002",
+    err_method: "\u4E0D\u652F\u6301 {detail} \u8BF7\u6C42\uFF0C\u53EF\u4EE5\u7528 GET\u3001POST\u3001PUT\u3001PATCH\u3001DELETE\u3001HEAD\u3001OPTIONS\u3002",
+    err_undefinedVariable: "\u53D8\u91CF {detail} \u6CA1\u6709\u503C\u3002\u5728\u4E0A\u9762\u52A0\u4E00\u884C @{detail} = \u503C\u3002",
+    err_systemVariable: "\u4E0D\u652F\u6301\u53D8\u91CF {detail}\u3002\u53EF\u4EE5\u7528 $guid\u3001$timestamp\u3001$randomInt\u3001$datetime\u3001$localDatetime\u3002",
+    err_envVariable: "\u4E0D\u8BFB\u53D6\u73AF\u5883\u53D8\u91CF {detail}\uFF0C\u514D\u5F97\u7C98\u8D34\u6765\u7684\u8BF7\u6C42\u628A\u5B83\u53D1\u51FA\u53BB\u3002\u8BF7\u5728\u4E0A\u9762\u7528 @\u540D\u5B57 = \u503C \u5199\u660E\u3002",
+    err_needsResponse: "\u8FD9\u4E2A\u8BF7\u6C42\u8981\u7528\u5230\u201C{detail}\u201D\u7684\u54CD\u5E94\uFF0C\u8BF7\u5148\u53D1\u9001\u201C{detail}\u201D\u3002",
+    err_emptyResponseValue: "\u54CD\u5E94\u91CC\u6CA1\u6709\u627E\u5230 {detail}\u3002",
+    err_binaryRecord: "\u8FD9\u6761\u54CD\u5E94\u662F\u56FE\u7247\u6216\u538B\u7F29\u5305\u8FD9\u7C7B\u4E8C\u8FDB\u5236\u5185\u5BB9\uFF0C\u4E0D\u80FD\u5F53 Mock\u3002",
+    err_portInUse: "\u7AEF\u53E3 {detail} \u88AB\u5360\u7528\u4E86\uFF0C\u8BF7\u6362\u4E00\u4E2A\u3002",
     err_tooLarge: "\u8FD9\u6761\u54CD\u5E94\u592A\u5927\uFF0C\u4E0D\u80FD\u62FF\u6765\u5F53 Mock\u3002"
   },
   en: {
     title: "PactPulse \u2014 API Client, OpenAPI Drift & Mock Studio",
     repoLabel: "Workspace path",
-    repoPlaceholder: "/path/to/repo (or click Try Example)",
-    specLabel: "OpenAPI path (optional)",
+    repoPlaceholder: "Full path of your project folder",
+    specLabel: "OpenAPI file (optional, found automatically)",
     specPlaceholder: "openapi.yaml / openapi.json",
     checkDriftBtn: "Check 3-Way Drift",
     tryExampleBtn: "Try Example",
-    idleBanner: "Enter a repository path or click Try Example to inspect Backend \u2194 OpenAPI \u2194 Frontend contract alignment.",
+    idleBanner: "Set a workspace path and run the check to see where backend routes, the OpenAPI file and frontend calls disagree, or click Try Example.",
     scanningBanner: "Scanning backend routes, OpenAPI spec, and frontend callers...",
     driftSummary: "Aligned {aligned}/{total} \xB7 Errors {errors} \xB7 Warnings {warnings}",
     syncScore: "Sync {score}/100",
     noScore: "No score",
     nothingToCompare: "Nothing to compare: found {backend} backend route(s), {openapi} OpenAPI operation(s) and {frontend} frontend caller(s) in {files} file(s). At least two of the three are needed. Check the repository path or set the OpenAPI path.",
-    matrixHeading: "3-Way Contract Matrix (Backend \u2194 OpenAPI \u2194 Frontend)",
+    resultHeading: "Check Results",
+    checked: "Done. Read {files} file(s); results are below.",
+    matrixHeading: "3-Way Contract Matrix",
     copyBriefBtn: "Copy Agent Brief",
     colMethod: "Method / Path",
     colBackend: "Backend",
-    colOpenApi: "OpenAPI 3.x",
-    colFrontend: "Frontend",
+    colOpenApi: "OpenAPI",
+    colFrontend: "Frontend calls",
     colStatus: "Status",
-    findingsHeading: "Drift Findings & Fix Suggestions",
+    findingsHeading: "Findings and Fixes",
     noFindings: "Zero drift detected \u2014 all scanned contracts are aligned.",
-    briefSummary: "Preview <pactpulse_brief> for coding agents",
-    runnerHeading: "Local .http / REST & SSE Runner",
-    httpPlaceholder: "Paste a .http request block (supports ### separators, secret masking & SSE streams)",
+    briefSummary: "View the brief for coding agents",
+    runnerHeading: "Request Runner",
+    httpLabel: "Request text",
+    demoCheckout: "Create checkout (secret headers are masked)",
+    demoStream: "Stream order events (SSE)",
+    httpPlaceholder: "Write a request, for example:\nGET http://127.0.0.1:3000/health\n\nSupports .http syntax (### separators, @variables, {{$guid}}) and pasted cURL commands",
     sendRequestBtn: "Send Request",
-    secretMaskHint: "Authorization & x-api-key headers are masked automatically",
-    maskedHeadersLabel: "Masked Request Headers",
+    secretMaskHint: "{key} also sends \xB7 Secrets in headers are shown as ****",
+    maskedHeadersLabel: "Request Headers Sent (secrets masked)",
     responseBodyLabel: "Response Body",
     sseTimelineLabel: "SSE Event Timeline",
-    mockHeading: "Local Deterministic Mock (127.0.0.1)",
+    mockHeading: "Local Mock Server",
     mockStopped: "Stopped",
     mockRunning: "Running ({n} routes)",
     mockToggleStart: "Start Local Mock",
     mockToggleStop: "Stop Local Mock",
-    mockPreviewLabel: "Deterministic Schema Fixture Preview",
+    mockPreviewLabel: "Response Preview",
     mockPreviewBtn: "Preview",
     mockSendBtn: "Send to Runner",
     statusSynced: "Synced",
@@ -4150,11 +4783,11 @@ var TEXT2 = {
     statusUndocumented: "Undocumented",
     statusMethodMismatch: "Method Mismatch",
     missing: "missing",
-    briefCopied: "Copied <pactpulse_brief> to clipboard",
+    briefCopied: "Copied. Paste it to your coding agent",
     requestFailed: "Request failed: {error}",
     emptyHttp: 'Write a request above first, e.g. GET http://127.0.0.1:3000/health, or click "Try Example" to fill one in.',
     needPro: "Your free uses are used up. New projects need Pro.",
-    demoLoaded: "Loaded Checkout & SSE demo (includes field casing drift, missing required param & unhandled 409).",
+    demoLoaded: "This is the built-in checkout example. It contains a field casing drift, a missing required parameter and an unhandled 409.",
     needRepo: "Enter a workspace path first, or click Try Example.",
     uploadSpecBtn: "Upload OpenAPI File",
     removeFileBtn: "Remove File",
@@ -4167,6 +4800,7 @@ var TEXT2 = {
     historyClearBtn: "Clear History",
     historyEmpty: "No requests sent yet.",
     reuseBtn: "Reuse",
+    reuseDone: "Filled in",
     reuseHint: "Filled in. Secrets are stored as ****, so type them again before sending.",
     copyResponseBtn: "Copy Response",
     recordMockBtn: "Use as Mock",
@@ -4175,7 +4809,7 @@ var TEXT2 = {
     notSaved: "This response could not be saved to history, so it cannot be used as a mock.",
     recordedTag: "recorded",
     mockFromUpload: "Starts from: the uploaded file {name}",
-    mockFromPath: "Starts from: the OpenAPI path above, {path}",
+    mockFromPath: "Starts from: {path}",
     mockFromRepo: "Starts from: the OpenAPI file found in the workspace path above",
     mockFromDemo: "Starts from: the built-in example spec",
     mockServing: "Serving routes from: {source}",
@@ -4185,24 +4819,63 @@ var TEXT2 = {
     err_repoNotDir: "That path is a file, not a folder: {detail}",
     err_specMissing: "OpenAPI file not found: {detail}",
     err_noSpec: "No OpenAPI file found. Set the OpenAPI path or upload a file, or click Try Example.",
-    err_badSpec: "Could not read {detail}. It needs to be an OpenAPI 3.x JSON or YAML file.",
-    err_emptySpec: "{detail} has no API operations (no paths). It needs to be an OpenAPI 3.x JSON or YAML file.",
+    err_badSpec: "Could not read {detail}. It needs to be an OpenAPI 3.x or Swagger 2.0 file (JSON or YAML).",
+    err_emptySpec: "{detail} has no API operations (no paths). It needs to be an OpenAPI 3.x or Swagger 2.0 file (JSON or YAML).",
     err_badRequestText: "Could not read a request from this text. Start with a line like GET http://127.0.0.1:3000/health.",
     err_badUrl: "Invalid request URL: {detail}",
     err_protocol: "Only http:// and https:// addresses are supported.",
     err_unreachable: "Could not reach {detail}",
+    whyJoin: ": ",
+    whyRefused: "nothing is running on that port (ECONNREFUSED)",
+    whyNoHost: "the host name was not found (ENOTFOUND)",
+    whyReset: "the connection was closed by the other side (ECONNRESET)",
+    whyBadPort: "this port is blocked by the fetch standard, so run the service on another one",
+    whyTimeout: "no answer within 10 seconds",
     err_noRecord: "No recorded response yet. Send a request first.",
+    filterAll: "All {n}",
+    filterIssues: "With issues {n}",
+    filterPlaceholder: "Filter by path or file",
+    filterLabel: "Filter routes",
+    noMatch: "No routes match this filter.",
+    showMore: "Show {n} more",
+    specUsed: "OpenAPI file: {file}",
+    specNone: "No OpenAPI file found, so only backend and frontend were compared.",
+    requestPicker: "Request to send",
+    sending: "Sending\u2026",
+    checking: "Checking\u2026",
+    starting: "Starting\u2026",
+    responseHeadersLabel: "Response Headers",
+    stoppedTimeout: "Still open after 10 seconds. Showing what arrived so far: {n}.",
+    stoppedSize: "The response is over 8 MB. Only the beginning is shown.",
+    nEvents: "{n} event(s)",
+    nBytes: "{n} bytes",
+    binaryBody: "Not text ({type}, {size}), so it is not shown.",
+    emptyBody: "(empty response body)",
+    copyUrlBtn: "Copy Address",
+    mockHint: "Pages on this computer can call it directly. Add `?_mockStatus=409` to an address to get another status.",
+    err_bodyFile: "The body comes from the file {detail}. Paste its contents here instead; files named in a request are not read.",
+    err_form: "Multipart form uploads (curl -F) are not supported. Use JSON or a url-encoded body.",
+    err_method: "{detail} requests are not supported. Use GET, POST, PUT, PATCH, DELETE, HEAD or OPTIONS.",
+    err_undefinedVariable: "Variable {detail} has no value. Add a line @{detail} = value above.",
+    err_systemVariable: "{detail} is not supported. Use $guid, $timestamp, $randomInt, $datetime or $localDatetime.",
+    err_envVariable: "{detail} is not read, so a pasted request cannot send your environment. Define it above with @name = value.",
+    err_needsResponse: 'This request uses the response of "{detail}". Send "{detail}" first.',
+    err_emptyResponseValue: "{detail} was not found in the response.",
+    err_binaryRecord: "This response is binary (an image or an archive) and cannot be used as a mock.",
+    err_portInUse: "Port {detail} is in use. Pick another one.",
     err_tooLarge: "This response is too large to use as a mock."
   }
 };
 var $2 = (selector) => document.querySelector(selector);
+var toastTimer;
 function showToast(text) {
   const toast = $2("#toast");
   toast.textContent = text;
   toast.hidden = false;
-  window.setTimeout(() => {
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
     toast.hidden = true;
-  }, 3e3);
+  }, Math.min(1e4, Math.max(5e3, text.length * 90)));
 }
 async function mountAccount(info, appName, signal) {
   const query = new URLSearchParams(window.location.search);
@@ -4228,7 +4901,7 @@ async function mountAccount(info, appName, signal) {
   const ui = createAccountUi({ strings, locale: info.locale, features: FEATURES, cardAmountCents: info.cardAmountCents });
   const removeMarkup = mountAccountMarkup($2("#account-slot"), PERKS);
   ui.applyI18n(document);
-  const pro = await createPro(host, ui, showToast, { signal });
+  const pro = await createPro(host, ui, showToast, { signal, firstStateMs: 150 });
   mountMoreTools(host, { locale: info.locale, signal });
   signal.addEventListener("abort", () => {
     host.close();
@@ -4247,7 +4920,13 @@ async function mountPage() {
   $2("#app-name").textContent = info.name;
   $2("#app-version").textContent = info.version;
   document.querySelectorAll("[data-pp-text]").forEach((el2) => {
-    el2.textContent = t(el2.dataset.ppText);
+    el2.textContent = t(el2.dataset.ppText, { key: /Mac|iPhone|iPad/.test(navigator.platform ?? "") ? "\u2318 Enter" : "Ctrl+Enter" });
+    const code = /^(.*)`(.+)`(.*)$/.exec(el2.textContent);
+    if (code) {
+      const mark = document.createElement("code");
+      mark.textContent = code[2];
+      el2.replaceChildren(code[1], mark, code[3]);
+    }
   });
   document.querySelectorAll("[data-pp-placeholder]").forEach((el2) => {
     el2.placeholder = t(el2.dataset.ppPlaceholder);
@@ -4276,14 +4955,24 @@ async function mountPage() {
   let currentMockUrl = "";
   let currentBrief = "";
   let lastError = "";
+  let demoHttp = "";
+  const named = (text) => {
+    const names = [t("demoCheckout"), t("demoStream")];
+    return text.replace(/^### .*$/gm, (line) => names.length ? `### ${names.shift()}` : line);
+  };
   let upload;
   let lastHistoryId = "";
   const specBody = () => upload ? { openApiText: upload.text, openApiPath: upload.name } : specInput.value.trim() ? { openApiPath: specInput.value.trim() } : {};
-  const mockBody = () => currentDemo ? { demo: true } : { repoPath: repoInput.value.trim(), ...specBody() };
+  let foundSpec = "";
+  const mockBody = () => currentDemo ? { demo: true } : { repoPath: repoInput.value.trim(), ...foundSpec && { openApiPath: foundSpec }, ...specBody() };
   function renderMockSource(status) {
-    const next = currentDemo ? t("mockFromDemo") : upload ? t("mockFromUpload", { name: upload.name }) : specInput.value.trim() ? t("mockFromPath", { path: specInput.value.trim() }) : t("mockFromRepo");
+    const next = currentDemo ? t("mockFromDemo") : upload ? t("mockFromUpload", { name: upload.name }) : specInput.value.trim() ? t("mockFromPath", { path: specInput.value.trim() }) : foundSpec ? t("mockFromPath", { path: foundSpec }) : t("mockFromRepo");
     const source = status?.running && status.source;
     $2("#mock-source").textContent = source ? t("mockServing", { source: source === "example" ? t("sourceExample") : source === "recorded" ? t("sourceRecorded") : source }) : next;
+  }
+  function whyUnreachable(detail) {
+    const why = [["ECONNREFUSED", "whyRefused"], ["ENOTFOUND", "whyNoHost"], ["EAI_AGAIN", "whyNoHost"], ["ECONNRESET", "whyReset"], ["UND_ERR_SOCKET", "whyReset"], ["bad port", "whyBadPort"], ["timed out", "whyTimeout"]].find(([mark]) => detail.includes(mark));
+    return why ? `${detail.replace(/ \(.*$/, "")}${t("whyJoin")}${t(why[1])}` : detail;
   }
   async function postJson(path, body, feature, errorSlot) {
     lastError = "";
@@ -4300,13 +4989,13 @@ async function mountPage() {
         account?.pro.openUpgrade(feature ?? "mock");
         lastError = t("needPro");
         if (errorSlot) $2(errorSlot).textContent = lastError;
-        else showToast(lastError);
+        else if (errorSlot === void 0) showToast(lastError);
         return void 0;
       }
       if (!res.ok) {
-        lastError = data.code && TEXT2[locale][`err_${data.code}`] ? t(`err_${data.code}`, { detail: data.detail ?? "" }) : t("requestFailed", { error: data.error ?? String(res.status) });
+        lastError = data.code && TEXT2[locale][`err_${data.code}`] ? t(`err_${data.code}`, { detail: data.code === "unreachable" ? whyUnreachable(data.detail ?? "") : data.detail ?? "" }) : t("requestFailed", { error: data.error ?? String(res.status) });
         if (errorSlot) $2(errorSlot).textContent = lastError;
-        else showToast(lastError);
+        else if (errorSlot === void 0) showToast(lastError);
         return void 0;
       }
       return { status: res.status, data };
@@ -4329,6 +5018,122 @@ async function mountPage() {
     currentBrief = "";
     $2("#agent-brief-output").value = "";
   }
+  function renderNotes(report) {
+    const lines = report.nothingToCompare || report.notes.some((n) => n.code === "specChosen") ? [] : [report.openApiFile ? t("specUsed", { file: report.openApiFile }) : report.openApiTitle ? t("specUsed", { file: report.openApiTitle }) : t("specNone")];
+    lines.push(...report.notes.map((n) => noteText(n, locale)));
+    $2("#drift-notes").replaceChildren(
+      ...lines.map((text) => {
+        const li = document.createElement("li");
+        li.textContent = text;
+        return li;
+      })
+    );
+  }
+  const PAGE_ROWS = 100;
+  const FIRST_FINDINGS = 20;
+  const FIRST_ROWS = 30;
+  let matrixView = { rows: [], onlyIssues: false, query: "", limit: PAGE_ROWS };
+  function renderMatrix() {
+    const { rows, onlyIssues, query: query2, limit } = matrixView;
+    const has = (row) => `${row.method} ${row.path} ${row.backend?.file ?? ""} ${(row.frontend ?? []).map((f) => f.file).join(" ")}`.toLowerCase().includes(query2);
+    const matched = rows.filter((row) => (!onlyIssues || row.status !== "synced") && (!query2 || has(row)));
+    const sides = { backend: rows.some((r) => r.backend), openapi: rows.some((r) => r.openapi) };
+    for (const [id, on2, label2] of [
+      ["#matrix-all", !onlyIssues, t("filterAll", { n: rows.length })],
+      ["#matrix-issues", onlyIssues, t("filterIssues", { n: rows.filter((r) => r.status !== "synced").length })]
+    ]) {
+      $2(id).textContent = label2;
+      $2(id).setAttribute("aria-pressed", String(on2));
+    }
+    const statusLabels = {
+      synced: [t("statusSynced"), "badge-ok"],
+      drifted: [t("statusDrifted"), "badge-warn"],
+      missing_backend: [t("statusMissingBackend"), "badge-error"],
+      undocumented: [t("statusUndocumented"), "badge-warn"],
+      method_mismatch: [t("statusMethodMismatch"), "badge-error"]
+    };
+    const cell = (label2, lines, className = "") => {
+      const td = document.createElement("td");
+      td.dataset.label = label2;
+      if (className) td.className = className;
+      for (const [main, place] of lines) {
+        const div = document.createElement("div");
+        div.textContent = main;
+        if (place) {
+          const small = document.createElement("div");
+          small.className = "place mono";
+          small.textContent = place;
+          div.append(small);
+        }
+        td.append(div);
+      }
+      return td;
+    };
+    const none = (side) => [[side ? t("missing") : "\u2013"]];
+    $2("#drift-matrix-body").replaceChildren(
+      ...matched.slice(0, limit).map((row) => {
+        const tr = document.createElement("tr");
+        const callers = row.frontend ?? [];
+        const [label2, cls] = statusLabels[row.status];
+        const badge = document.createElement("span");
+        badge.className = `badge ${cls}`;
+        badge.textContent = label2;
+        const status = cell(t("colStatus"), []);
+        status.append(badge);
+        tr.append(
+          cell(t("colMethod"), [[`${row.method} ${row.path}`]], "route mono"),
+          cell(t("colBackend"), row.backend ? [[frameworkLabel(row.backend.framework), `${row.backend.file}:${row.backend.line}`]] : none(sides.backend), row.backend ? "" : "absent"),
+          cell(t("colOpenApi"), row.openapi ? [[row.openapi.operationId || "\u2713"]] : none(sides.openapi), row.openapi ? "breakable" : "absent"),
+          cell(t("colFrontend"), callers.length ? [...callers.slice(0, 3).map((f) => [clientLabel(f.client, locale), `${f.file}:${f.line}`]), ...callers.length > 3 ? [[`+${callers.length - 3}`]] : []] : [["\u2013"]], callers.length ? "" : "absent"),
+          status
+        );
+        return tr;
+      })
+    );
+    $2("#matrix-empty").classList.toggle("hidden", matched.length > 0 || rows.length === 0);
+    const more = $2("#matrix-more");
+    more.classList.toggle("hidden", matched.length <= limit);
+    more.textContent = t("showMore", { n: Math.min(PAGE_ROWS, matched.length - limit) });
+  }
+  function renderFindings(report, limit) {
+    const list = $2("#drift-findings");
+    if (report.findings.length === 0) {
+      const li = document.createElement("li");
+      li.className = "hint";
+      li.textContent = report.nothingToCompare ? nothingToCompare(report) : t("noFindings");
+      list.replaceChildren(li);
+      return;
+    }
+    list.replaceChildren(
+      ...report.findings.slice(0, limit).map((f) => {
+        const li = document.createElement("li");
+        li.className = "finding-item";
+        const head = document.createElement("div");
+        head.className = "finding-head";
+        const badge = document.createElement("span");
+        badge.className = `badge ${f.severity === "error" ? "badge-error" : f.severity === "warning" ? "badge-warn" : "badge-muted"}`;
+        badge.textContent = `${severityLabel(f.severity, locale)} \xB7 ${kindLabel(f.kind, locale)}`;
+        const route = document.createElement("span");
+        route.className = "mono breakable";
+        route.textContent = `${f.method} ${f.path}`;
+        head.append(badge, route);
+        const [what, how] = findingText(f, locale);
+        const msg = document.createElement("div");
+        msg.className = "breakable";
+        msg.textContent = what;
+        const fix = document.createElement("div");
+        fix.className = "hint breakable";
+        fix.textContent = how;
+        li.append(head, msg, fix);
+        return li;
+      })
+    );
+    if (report.findings.length > limit) {
+      const li = document.createElement("li");
+      li.append(smallButton(t("showMore", { n: Math.min(PAGE_ROWS, report.findings.length - limit) }), () => renderFindings(report, limit + PAGE_ROWS)));
+      list.append(li);
+    }
+  }
   function renderDriftReport(report, promo = true) {
     $2("#drift-section").classList.remove("hidden");
     const scoreBadge = $2("#sync-score-badge");
@@ -4342,71 +5147,20 @@ async function mountPage() {
       errors: report.summary.errorCount,
       warnings: report.summary.warningCount
     });
+    $2("#matrix-heading").classList.toggle("hidden", report.matrix.length === 0);
     $2("#drift-matrix").classList.toggle("hidden", report.matrix.length === 0);
     $2("#findings-heading").classList.toggle("hidden", Boolean(report.nothingToCompare));
-    const tbody = $2("#drift-matrix-body");
-    tbody.replaceChildren();
-    const statusLabels = {
-      synced: [t("statusSynced"), "badge-ok"],
-      drifted: [t("statusDrifted"), "badge-warn"],
-      missing_backend: [t("statusMissingBackend"), "badge-error"],
-      undocumented: [t("statusUndocumented"), "badge-warn"],
-      method_mismatch: [t("statusMethodMismatch"), "badge-error"]
-    };
-    for (const row of report.matrix) {
-      const tr = document.createElement("tr");
-      const tdRoute = document.createElement("td");
-      tdRoute.className = "mono";
-      tdRoute.textContent = `${row.method} ${row.path}`;
-      const tdBack = document.createElement("td");
-      tdBack.textContent = row.backend ? `${row.backend.framework} (${row.backend.file}:${row.backend.line})` : t("missing");
-      const tdSpec = document.createElement("td");
-      tdSpec.textContent = row.openapi ? row.openapi.operationId || "OpenAPI" : t("missing");
-      const tdFront = document.createElement("td");
-      tdFront.textContent = row.frontend?.length ? row.frontend.map((f) => `${f.client} (${f.file}:${f.line})`).join(", ") : "-";
-      const tdStatus = document.createElement("td");
-      const badge = document.createElement("span");
-      const [label, cls] = statusLabels[row.status] ?? [row.status, "badge-muted"];
-      badge.className = `badge ${cls}`;
-      badge.textContent = label;
-      tdStatus.append(badge);
-      tr.append(tdRoute, tdBack, tdSpec, tdFront, tdStatus);
-      tbody.append(tr);
-    }
-    const findingsEl = $2("#drift-findings");
-    findingsEl.replaceChildren();
-    if (report.findings.length === 0) {
-      const li = document.createElement("li");
-      li.className = "hint";
-      li.textContent = report.nothingToCompare ? nothingToCompare(report) : t("noFindings");
-      findingsEl.append(li);
-    } else {
-      for (const f of report.findings) {
-        const li = document.createElement("li");
-        li.className = "finding-item";
-        const head = document.createElement("div");
-        head.className = "finding-head";
-        const badge = document.createElement("span");
-        badge.className = `badge ${f.severity === "error" ? "badge-error" : "badge-warn"}`;
-        badge.textContent = f.kind;
-        const routeSpan = document.createElement("span");
-        routeSpan.className = "mono";
-        routeSpan.textContent = `${f.method} ${f.path}`;
-        head.append(badge, routeSpan);
-        const msg = document.createElement("div");
-        msg.textContent = f.message;
-        const sug = document.createElement("div");
-        sug.className = "hint";
-        sug.textContent = f.suggestion;
-        li.append(head, msg, sug);
-        findingsEl.append(li);
-      }
-    }
+    renderNotes(report);
+    const issues = report.matrix.filter((r) => r.status !== "synced").length;
+    const order = { method_mismatch: 0, missing_backend: 0, drifted: 1, undocumented: 2, synced: 3 };
+    matrixView = { rows: [...report.matrix].sort((a, b) => order[a.status] - order[b.status]), onlyIssues: report.matrix.length > 30 && issues > 0, query: "", limit: FIRST_ROWS };
+    $2("#matrix-filter").value = "";
+    $2("#matrix-tools").classList.toggle("hidden", report.matrix.length <= 12);
+    renderMatrix();
+    renderFindings(report, FIRST_FINDINGS);
     currentBrief = report.agentBrief;
     $2("#agent-brief-output").value = report.agentBrief;
-    if (report.demoHttp && !httpInput.value.trim()) {
-      httpInput.value = report.demoHttp;
-    }
+    if (report.demoHttp && !httpInput.value.trim()) setHttp(demoHttp = named(report.demoHttp));
     if (promo) {
       void moments?.done("contract_checked");
       moments?.opened(`contract_checked-${++promoResults}`);
@@ -4416,48 +5170,52 @@ async function mountPage() {
     mockRunning = status.running;
     currentMockUrl = status.url ?? "";
     const badge = $2("#mock-status-badge");
+    $2("#btn-copy-mock-url").classList.toggle("hidden", !status.url);
+    $2("#mock-hint").classList.toggle("hidden", !status.running);
     badge.textContent = status.running ? t("mockRunning", { n: status.routeCount }) : t("mockStopped");
     badge.className = `badge ${status.running ? "badge-ok" : "badge-muted"}`;
     btnMockToggle.textContent = status.running ? t("mockToggleStop") : t("mockToggleStart");
     $2("#mock-url-line").textContent = status.url ? `${status.url}` : "";
     renderMockSource(status);
-    const list = $2("#mock-routes-list");
-    list.replaceChildren();
-    for (const r of status.routes) {
-      const li = document.createElement("li");
-      li.className = "mock-row";
-      const label = document.createElement("span");
-      label.className = "mono";
-      label.textContent = `${r.method} ${r.path} (${r.status})${r.recorded ? ` \xB7 ${t("recordedTag")}` : ""}`;
-      const actions = document.createElement("div");
-      actions.className = "row-actions";
-      const prevBtn = document.createElement("button");
-      prevBtn.type = "button";
-      prevBtn.className = "btn btn-secondary btn-sm";
-      prevBtn.textContent = t("mockPreviewBtn");
-      prevBtn.addEventListener("click", () => void previewMockRoute(r.method, r.path));
-      actions.append(prevBtn);
-      if (currentMockUrl) {
-        const sendBtn = document.createElement("button");
-        sendBtn.type = "button";
-        sendBtn.className = "btn btn-secondary btn-sm";
-        sendBtn.textContent = t("mockSendBtn");
-        sendBtn.addEventListener("click", () => {
-          const samplePath = r.path.replace(/\{[^}]+\}/g, "ord_1001");
-          httpInput.value = `${r.method} ${currentMockUrl}${samplePath}
-Content-Type: application/json
-`;
-        });
-        actions.append(sendBtn);
-      }
-      li.append(label, actions);
-      list.append(li);
-    }
+    renderMockRoutes(status, PAGE_ROWS);
     const shown2 = Boolean(preview) || status.routes.length > 0 && Boolean($2("#mock-preview-json").textContent);
     $2("#mock-preview-box").classList.toggle("hidden", !shown2);
     if (preview) {
       $2("#mock-preview-json").textContent = `${preview.method} ${preview.path} -> ${preview.status}
-${typeof preview.body === "string" ? preview.body : JSON.stringify(preview.body, null, 2)}`;
+${typeof preview.body === "string" ? preview.body || t("emptyBody") : JSON.stringify(preview.body, null, 2)}`;
+    }
+  }
+  function renderMockRoutes(status, limit) {
+    const list = $2("#mock-routes-list");
+    list.replaceChildren(
+      ...status.routes.slice(0, limit).map((r) => {
+        const li = document.createElement("li");
+        li.className = "mock-row";
+        const label2 = document.createElement("span");
+        label2.className = "mono breakable";
+        label2.textContent = `${r.method} ${r.path} (${r.status})${r.recorded ? ` \xB7 ${t("recordedTag")}` : ""}`;
+        const actions = document.createElement("div");
+        actions.className = "row-actions";
+        actions.append(smallButton(t("mockPreviewBtn"), () => void previewMockRoute(r.method, r.path).then(() => reveal("#mock-preview-box"))));
+        if (currentMockUrl) {
+          actions.append(
+            smallButton(t("mockSendBtn"), () => {
+              const path = r.path.replace(/\{([^}]+)\}/g, (_, name) => /order/i.test(r.path) && /^(?:id|order)/i.test(name) ? "ord_1001" : "1");
+              const withBody = r.method === "POST" || r.method === "PUT" || r.method === "PATCH";
+              setHttp(`${r.method} ${currentMockUrl}${path}
+${withBody ? "Content-Type: application/json\n\n{}\n" : ""}`);
+              httpInput.focus();
+            })
+          );
+        }
+        li.append(label2, actions);
+        return li;
+      })
+    );
+    if (status.routes.length > limit) {
+      const li = document.createElement("li");
+      li.append(smallButton(t("showMore", { n: Math.min(PAGE_ROWS, status.routes.length - limit) }), () => renderMockRoutes(status, limit + PAGE_ROWS)));
+      list.append(li);
     }
   }
   async function askDemo(path, body, errorSlot) {
@@ -4495,6 +5253,7 @@ ${typeof preview.body === "string" ? preview.body : JSON.stringify(preview.body,
     if (res && !stop.signal.aborted) renderMockState(res.data.status, res.data.preview);
   }
   function resetMockList() {
+    foundSpec = "";
     $2("#mock-error").textContent = "";
     if (mockRunning) return renderMockSource();
     renderMockState({ running: false, routeCount: 0, routes: [] });
@@ -4510,8 +5269,7 @@ ${typeof preview.body === "string" ? preview.body : JSON.stringify(preview.body,
       $2("#status-banner").textContent = lastError || t("idleBanner");
       return;
     }
-    httpInput.value = report.demoHttp ?? "";
-    $2("#request-error").textContent = "";
+    setHttp(demoHttp = named(report.demoHttp ?? ""));
     demoShown = true;
     await previewDemoRoute();
     if (stop.signal.aborted) return;
@@ -4522,6 +5280,23 @@ ${typeof preview.body === "string" ? preview.body : JSON.stringify(preview.body,
       mode: account?.mode,
       onUpgrade: () => account?.pro.openUpgrade("drift")
     });
+  }
+  function reveal(selector) {
+    $2(selector).scrollIntoView?.({ block: "nearest" });
+  }
+  async function busy(button, label2, work) {
+    if (button.disabled) return;
+    const before = button.textContent;
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    if (label2) button.textContent = label2;
+    try {
+      await work();
+    } finally {
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+      if (label2 && button.textContent === label2) button.textContent = before;
+    }
   }
   async function runDrift(demo = false) {
     if (demo && account && !account.pro.isPro()) return runBuiltInDemo();
@@ -4537,7 +5312,9 @@ ${typeof preview.body === "string" ? preview.body : JSON.stringify(preview.body,
     const res = await postJson(
       "/api/drift",
       currentDemo ? { demo: true } : { repoPath: repoInput.value.trim(), ...specBody() },
-      "drift"
+      "drift",
+      // 出错时写在状态行里，不再弹一遍
+      ""
     );
     if (stop.signal.aborted) return;
     if (!res) {
@@ -4547,16 +5324,62 @@ ${typeof preview.body === "string" ? preview.body : JSON.stringify(preview.body,
     }
     demoShown = false;
     clearDemoNote($2("#demo-note"));
-    if (currentDemo || res.data.scan?.openApiSpecs.length) await previewMockRoute();
-    else resetMockList();
+    if (currentDemo || res.data.scan?.openApiSpecs.length) {
+      foundSpec = currentDemo ? "" : res.data.openApiFile ?? "";
+      await previewMockRoute();
+    } else resetMockList();
     if (stop.signal.aborted) return;
-    $2("#status-banner").textContent = currentDemo ? t("demoLoaded") : res.data.nothingToCompare ? nothingToCompare(res.data) : t("driftSummary", {
-      aligned: res.data.summary.alignedRoutes,
-      total: res.data.summary.totalRoutes,
-      errors: res.data.summary.errorCount,
-      warnings: res.data.summary.warningCount
-    });
+    $2("#status-banner").textContent = currentDemo ? t("demoLoaded") : res.data.nothingToCompare ? nothingToCompare(res.data) : t("checked", { files: res.data.scannedFiles });
     renderDriftReport(res.data);
+  }
+  function prettyBody(data) {
+    if (!/json/i.test(data.responseHeaders["content-type"] ?? "") || data.stopped) return data.body;
+    try {
+      if (/[:[,\s]-?\d{16,}/.test(data.body)) return data.body;
+      return JSON.stringify(JSON.parse(data.body), null, 2);
+    } catch {
+      return data.body;
+    }
+  }
+  let lastBody = "";
+  let requestLines = [];
+  function syncRequests() {
+    const picker = $2("#http-request");
+    const requests = parseHttpRequests(httpInput.value.slice(0, 900 * 1024));
+    requestLines = requests.map((r) => r.line ?? 1);
+    const labels = requests.map((r) => {
+      const line = `${r.method} ${r.url.replace(/^https?:\/\/[^/?#]+(?=\/)/, "")}`;
+      return r.name ? `${r.name} \u2014 ${line}` : line;
+    });
+    if (labels.join("\n") !== [...picker.options].map((o) => o.textContent).join("\n")) {
+      const keep = Math.min(picker.selectedIndex, labels.length - 1);
+      picker.replaceChildren(
+        ...labels.map((label2, i) => {
+          const option = document.createElement("option");
+          option.value = String(i);
+          option.textContent = label2;
+          return option;
+        })
+      );
+      if (keep > 0) picker.value = String(keep);
+    }
+    $2("#http-request-row").classList.toggle("hidden", labels.length < 2);
+  }
+  function followCaret() {
+    if (requestLines.length < 2 || document.activeElement !== httpInput) return;
+    const line = httpInput.value.slice(0, httpInput.selectionStart ?? 0).split("\n").length;
+    const lines = httpInput.value.split("\n");
+    let at = line;
+    while (at < lines.length && /^\s*(?:#|\/\/|$)/.test(lines[at - 1] ?? "") && requestLines.includes(at + 1) === false && /^\s*(?:#|\/\/|$)/.test(lines[at] ?? "")) at++;
+    if (requestLines.includes(at + 1) && /^\s*(?:#|\/\/|$)/.test(lines[at - 1] ?? "")) at++;
+    const index = requestLines.reduce((found, start, i) => start <= at ? i : found, 0);
+    $2("#http-request").value = String(index);
+  }
+  function setHttp(text) {
+    httpInput.value = text;
+    $2("#request-error").textContent = "";
+    $2("#http-request").replaceChildren();
+    syncRequests();
   }
   async function runHttpRequest() {
     const raw = httpInput.value.trim();
@@ -4565,7 +5388,8 @@ ${typeof preview.body === "string" ? preview.body : JSON.stringify(preview.body,
       httpInput.focus();
       return;
     }
-    const res = await postJson("/api/request", { rawHttp: raw }, "runner", "#request-error");
+    const requestIndex = Number($2("#http-request").value) || 0;
+    const res = await postJson("/api/request", { rawHttp: httpInput.value, ...requestIndex > 0 && { requestIndex } }, "runner", "#request-error");
     if (stop.signal.aborted) return;
     if (!res) {
       $2("#request-result-box").classList.add("hidden");
@@ -4579,10 +5403,21 @@ ${typeof preview.body === "string" ? preview.body : JSON.stringify(preview.body,
     statusBadge.textContent = `${data.status} ${data.statusText}`;
     statusBadge.className = `badge ${data.status < 400 ? "badge-ok" : "badge-error"}`;
     statusBadge.classList.remove("hidden");
-    $2("#request-latency").textContent = `${data.latencyMs} ms`;
+    const size = t("nBytes", { n: (data.bytes ?? data.body.length).toLocaleString("en-US") });
+    $2("#request-latency").textContent = `${data.latencyMs} ms \xB7 ${size}`;
     $2("#request-result-box").classList.remove("hidden");
-    $2("#request-masked-headers").textContent = JSON.stringify(data.maskedRequestHeaders, null, 2);
-    $2("#request-body").textContent = data.body;
+    const headerLines = (headers) => Object.entries(headers).map(([k, v]) => `${k}: ${v}`).join("\n");
+    $2("#request-line").textContent = `${data.method} ${data.url}`;
+    const sent = headerLines(data.maskedRequestHeaders);
+    $2("#request-masked-headers").textContent = sent;
+    $2("#request-headers-box").classList.toggle("hidden", !sent);
+    $2("#response-headers").textContent = headerLines(data.responseHeaders);
+    lastBody = data.binary ? "" : data.body;
+    const type = data.responseHeaders["content-type"]?.split(";")[0] ?? "binary";
+    $2("#request-body").textContent = data.binary ? t("binaryBody", { type, size }) : prettyBody(data) || t("emptyBody");
+    $2("#btn-copy-response").classList.toggle("hidden", !lastBody);
+    $2("#btn-record-mock").classList.toggle("hidden", Boolean(data.binary) || data.stopped === "size");
+    $2("#request-note").textContent = data.stopped === "timeout" ? t("stoppedTimeout", { n: data.isSse ? t("nEvents", { n: data.sseEvents?.length ?? 0 }) : size }) : data.stopped === "size" ? t("stoppedSize") : "";
     const sseWrap = $2("#sse-timeline-wrap");
     const sseList = $2("#sse-timeline");
     sseList.replaceChildren();
@@ -4597,6 +5432,7 @@ ${typeof preview.body === "string" ? preview.body : JSON.stringify(preview.body,
     } else {
       sseWrap.classList.add("hidden");
     }
+    reveal("#request-line");
     if (!$2("#history-box").classList.contains("hidden")) await loadHistory();
   }
   async function toggleMock() {
@@ -4606,17 +5442,7 @@ ${typeof preview.body === "string" ? preview.body : JSON.stringify(preview.body,
     if (!res || stop.signal.aborted) return;
     renderMockState(res.data.status);
     if (res.data.status.running && res.data.status.url && currentDemo) {
-      httpInput.value = `### Checkout on Live Local Mock
-POST ${res.data.status.url}/api/checkout
-Authorization: Bearer demo-secret-token-999
-Content-Type: application/json
-
-{
-  "user_id": "usr_42",
-  "cart_id": "cart_99",
-  "currency": "USD"
-}
-`;
+      if (!httpInput.value.trim() || demoHttp === httpInput.value) setHttp(demoHttp = demoHttp.replace(/^((?:GET|POST) )http:\/\/127\.0\.0\.1:\d+/gm, `$1${res.data.status.url}`));
     }
   }
   async function useAsMock(historyId) {
@@ -4624,11 +5450,11 @@ Content-Type: application/json
     const res = await postJson("/api/mock", { action: "start", historyId }, "mock", "#mock-error");
     if (res && !stop.signal.aborted) renderMockState(res.data.status);
   }
-  function smallButton(label, onClick) {
+  function smallButton(label2, onClick) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "btn btn-secondary btn-sm";
-    button.textContent = label;
+    button.textContent = label2;
     button.addEventListener("click", onClick);
     return button;
   }
@@ -4644,20 +5470,21 @@ Content-Type: application/json
     for (const entry of entries) {
       const li = document.createElement("li");
       li.className = "mock-row";
-      const label = document.createElement("span");
-      label.className = "mono";
-      label.textContent = `${new Date(entry.at).toLocaleTimeString()} ${entry.method} ${entry.url} \u2192 ${entry.status}`;
+      const label2 = document.createElement("span");
+      label2.className = "mono";
+      label2.textContent = `${new Date(entry.at).toLocaleString(locale === "zh" ? "zh-CN" : "en-US", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })} ${entry.method} ${entry.url} \u2192 ${entry.status}`;
       const actions = document.createElement("div");
       actions.className = "row-actions";
       actions.append(
         smallButton(t("reuseBtn"), () => {
           const headers = Object.entries(entry.requestHeaders).map(([k, v]) => `${k}: ${v}`);
-          httpInput.value = [`${entry.method} ${entry.url}`, ...headers, ...entry.requestBody ? ["", entry.requestBody] : []].join("\n") + "\n";
-          showToast(t("reuseHint"));
+          const text = [`${entry.method} ${entry.url}`, ...headers, ...entry.requestBody ? ["", entry.requestBody] : []].join("\n") + "\n";
+          setHttp(text);
+          showToast(t(text.includes("****") ? "reuseHint" : "reuseDone"));
         }),
         smallButton(t("recordMockBtn"), () => void useAsMock(entry.id))
       );
-      li.append(label, actions);
+      li.append(label2, actions);
       list.append(li);
     }
   }
@@ -4722,8 +5549,7 @@ Content-Type: application/json
       $2("#request-error").textContent = t("fileTooLarge", { name: file.name });
       return;
     }
-    httpInput.value = await file.text();
-    $2("#request-error").textContent = "";
+    setHttp(await file.text());
   }
   const listeners = [];
   const on = (target, type, handler) => {
@@ -4750,17 +5576,56 @@ Content-Type: application/json
       void load(file);
     });
   }
-  on(btnCheckDrift, "click", () => void runDrift(false));
-  on(btnTryExample, "click", () => void runDrift(true));
+  const check = (demo) => busy(demo ? btnTryExample : btnCheckDrift, t("checking"), () => runDrift(demo));
+  on(btnCheckDrift, "click", () => void check(false));
+  on(btnTryExample, "click", () => void check(true));
+  for (const input of [repoInput, specInput]) {
+    on(input, "keydown", (event) => {
+      if (event.key === "Enter" && !event.isComposing) void check(false);
+    });
+  }
+  for (const [id, onlyIssues] of [["#matrix-all", false], ["#matrix-issues", true]]) {
+    on($2(id), "click", () => {
+      matrixView = { ...matrixView, onlyIssues, limit: PAGE_ROWS };
+      renderMatrix();
+    });
+  }
+  on($2("#matrix-filter"), "input", () => {
+    matrixView = { ...matrixView, query: $2("#matrix-filter").value.trim().toLowerCase(), limit: PAGE_ROWS };
+    renderMatrix();
+  });
+  on($2("#matrix-more"), "click", () => {
+    matrixView = { ...matrixView, limit: matrixView.limit + PAGE_ROWS };
+    renderMatrix();
+  });
   on(btnCopyBrief, "click", () => {
     if (demoShown && account && !account.pro.allow("drift")) return;
     if (currentBrief) copy(currentBrief, t("briefCopied"));
   });
-  on(btnSendRequest, "click", () => void runHttpRequest());
-  on(btnMockToggle, "click", () => void toggleMock());
+  const send = () => busy(btnSendRequest, t("sending"), runHttpRequest);
+  on(btnSendRequest, "click", () => void send());
+  on(httpInput, "keydown", (event) => {
+    const key = event;
+    if (key.key === "Enter" && (key.metaKey || key.ctrlKey)) {
+      key.preventDefault();
+      void send();
+    }
+  });
+  on(httpInput, "input", () => {
+    syncRequests();
+    followCaret();
+  });
+  for (const type of ["click", "keyup"]) on(httpInput, type, followCaret);
+  on($2("#http-request"), "change", () => {
+    const line = requestLines[Number($2("#http-request").value)] ?? 1;
+    const height = Number.parseFloat(getComputedStyle(httpInput).lineHeight) || 18;
+    httpInput.scrollTop = Math.max(0, (line - 2) * height);
+  });
+  on(btnMockToggle, "click", () => void busy(btnMockToggle, mockRunning ? void 0 : t("starting"), toggleMock));
+  on($2("#btn-copy-mock-url"), "click", () => copy(currentMockUrl, t("copied")));
   on($2("#btn-history"), "click", toggleHistory);
   on($2("#btn-history-clear"), "click", () => void loadHistory(true));
-  on($2("#btn-copy-response"), "click", () => copy($2("#request-body").textContent ?? "", t("copied")));
+  on($2("#btn-copy-response"), "click", () => copy(lastBody, t("copied")));
   on($2("#btn-record-mock"), "click", () => void useAsMock(lastHistoryId));
   on(repoInput, "input", () => {
     currentDemo = false;
@@ -4781,6 +5646,7 @@ Content-Type: application/json
   acceptFiles($2("#toolbar-card"), $2("#spec-file"), loadSpecFile);
   acceptFiles(httpInput, $2("#http-file"), loadHttpFile);
   renderMockSource();
+  syncRequests();
   if (query.get("demo") === "1") {
     void runDrift(true);
   }

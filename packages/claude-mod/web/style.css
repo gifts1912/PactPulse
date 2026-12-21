@@ -131,7 +131,7 @@ body {
   border-radius: 6px;
 }
 .mono-input, #agent-brief-output, .mono, .code-pre {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "DejaVu Sans Mono", monospace;
   font-size: 12px;
 }
 .toolbar-actions, .row-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -144,9 +144,19 @@ body {
   cursor: pointer;
   border: 1px solid transparent;
 }
+.btn:focus-visible, .segmented button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, pre:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+.segmented button:focus-visible { outline-offset: -2px; }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 .btn-sm { padding: 4px 10px; font-size: 12px; }
 .btn-primary { color: #fff; background: var(--ui-primary); }
+:root.dark .btn-primary { color: #04211d; }
+#sync-score-badge { white-space: nowrap; }
+@media (max-width: 480px) {
+  #bar { padding: 0 12px; gap: 8px; }
+  .brand-dot, #app-version { display: none; }
+  #content { padding: 0 10px 32px; margin-top: 12px; }
+  .card { padding: 12px; }
+}
 .btn-secondary { color: var(--ui-text); background: var(--ui-solid); border-color: var(--ui-border-strong); }
 .btn-secondary:hover { background: var(--ui-hover); }
 
@@ -163,6 +173,7 @@ body {
 .badge-warn { background: color-mix(in srgb, var(--ui-warn) 18%, transparent); color: var(--ui-warn-ink, var(--ui-warn)); }
 .badge-error { background: color-mix(in srgb, var(--ui-danger) 15%, transparent); color: var(--ui-danger-ink, var(--ui-danger)); }
 
+.hint code { font: 12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "DejaVu Sans Mono", monospace; white-space: nowrap; color: var(--ui-text); }
 .hint { margin: 0; color: var(--ui-muted); font-size: 12px; }
 .hidden { display: none !important; }
 
@@ -174,7 +185,37 @@ body {
   border-bottom: 1px solid var(--ui-border);
   vertical-align: top;
 }
+.matrix-table .route { font-weight: 600; min-width: 180px; overflow-wrap: anywhere; }
+.matrix-table td > div + div { margin-top: 4px; }
+.matrix-table .place { color: var(--ui-muted); overflow-wrap: anywhere; }
+.matrix-table .absent { color: var(--ui-muted); }
+.matrix-table td:last-child, .matrix-table th { white-space: nowrap; }
 .matrix-table th { color: var(--ui-muted); font-weight: 600; font-size: 12px; }
+
+.breakable { overflow-wrap: anywhere; min-width: 0; }
+.notes { margin: 0; padding-left: 18px; color: var(--ui-muted); font-size: 12px; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.segmented { display: inline-flex; border: 1px solid var(--ui-border-strong); border-radius: 6px; overflow: hidden; }
+.segmented button { padding: 4px 10px; font: inherit; font-size: 12px; color: var(--ui-text); background: var(--ui-solid); border: 0; cursor: pointer; }
+.segmented button + button { border-left: 1px solid var(--ui-border-strong); }
+.segmented button[aria-pressed="true"] { background: var(--ui-hover); font-weight: 600; }
+.text-input { padding: 5px 10px; font: inherit; font-size: 13px; color: var(--ui-text); background: var(--ui-subtle); border: 1px solid var(--ui-border-strong); border-radius: 6px; min-width: 0; max-width: 100%; }
+#matrix-filter { flex: 1 1 180px; }
+#matrix-more { margin-top: 8px; }
+#mock-url-line { margin: 0; }
+#mock-url-line:empty, #request-note:empty, .notes:empty { display: none; }
+#mock-routes-list { max-height: 420px; overflow-y: auto; }
+
+/* 窄面板：每个接口一块，左边列名右边内容，不用横着拖 */
+@media (max-width: 720px) {
+  .matrix-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .matrix-table, .matrix-table tbody, .matrix-table tr { display: block; }
+  .matrix-table tr { padding: 8px 0; border-bottom: 1px solid var(--ui-border); }
+  .matrix-table td { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 0 8px; padding: 3px 0; border: 0; }
+  .matrix-table td::before { content: attr(data-label); grid-row: 1 / span 5; color: var(--ui-muted); font-size: 12px; }
+  .matrix-table td > * { grid-column: 2; justify-self: start; }
+  .matrix-table .route { display: block; font-size: 13px; }
+  .matrix-table .route::before { content: none; }
+}
 
 .findings-list, .mock-list, .sse-list {
   margin: 0;
@@ -191,7 +232,7 @@ body {
   display: grid;
   gap: 4px;
 }
-.finding-head { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.finding-head { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-weight: 600; }
 
 .split-grid {
   display: grid;

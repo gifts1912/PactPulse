@@ -4,22 +4,22 @@
   "displayNameShort": "API Contract Drift · PactPulse",
   "displayNameZh": "接口调试与前后端联调 · PactPulse",
   "displayNameMiniZh": "接口调试·PactPulse",
-  "description": "API contract drift & OpenAPI mock: compare backend routes, OpenAPI 3.x specs and frontend fetch/axios calls for 7 kinds of API mismatch, send .http and SSE requests in a local API client, and run a 127.0.0.1 mock server. 100% local.",
-  "descriptionZh": "接口调试与前后端联调：本机对比后端路由、OpenAPI 接口文档与前端调用，标出字段不一致、漏传参数等 7 类问题，内置 .http/SSE 调试和 127.0.0.1 接口Mock服务，数据不出本机。",
-  "githubDescription": "API contract drift, OpenAPI & mock server plugin for DeepSeek Harness, VS Code, Cursor & Claude Code. DeepSeek Harness 接口调试与前后端联调插件：compare backend routes, OpenAPI 3.x specs and frontend calls, send .http and SSE requests, run a 127.0.0.1 mock server.",
+  "description": "API contract drift & OpenAPI mock: compare backend routes (Express, FastAPI, Spring, Gin and more), OpenAPI/Swagger docs and frontend calls for 7 kinds of API mismatch, send .http, cURL and SSE requests in a local API client, and run a 127.0.0.1 mock server. 100% local.",
+  "descriptionZh": "接口调试与前后端联调：本机对比后端路由（Express、Spring、Gin 等）、OpenAPI 接口文档与前端调用，标出字段不一致、漏传参数等 7 类问题；可发 .http、cURL、SSE 请求，一键起接口Mock服务，数据不出本机。",
+  "githubDescription": "API contract drift, OpenAPI & mock server plugin for DeepSeek Harness, VS Code, Cursor & Claude Code. DeepSeek Harness 接口调试与前后端联调插件：compare backend routes, OpenAPI/Swagger docs and frontend calls, send .http, cURL and SSE requests, run a 127.0.0.1 mock server.",
   "capabilities": [
-    "Run 3-way static contract drift audits across backend routes, OpenAPI 3.x specs, and frontend TypeScript callers",
-    "Catch undocumented endpoints, missing required fields, status-code mismatches, and renamed response keys before runtime",
-    "Execute .http requests and live Server-Sent Events (SSE) streams locally with automatic Bearer and API-key secret masking",
-    "Launch a deterministic 127.0.0.1 offline mock server from OpenAPI schemas or recorded responses in one click",
+    "Compare backend routes from 16 frameworks (Express, Fastify, Koa, Hono, Next.js, NestJS, FastAPI, Flask, Spring, Gin and more), OpenAPI 3.x / Swagger 2.0 files, and frontend fetch/axios callers",
+    "Catch undocumented endpoints, wrong methods, missing required fields, unhandled error statuses, and mismatched field names before runtime",
+    "Send .http files and pasted cURL commands locally, chain requests with variables, and read Server-Sent Events (SSE), with Bearer tokens and API keys masked",
+    "Launch a 127.0.0.1 mock server from an OpenAPI file or recorded responses in one click, callable from local pages, with stable data that follows the schema",
     "Keep all API specs, request payloads, auth headers, and masked history 100% local on your computer"
   ],
   "capabilitiesZh": [
-    "纯本机三向静态对齐后端路由（Express/Fastify/Next.js/NestJS/FastAPI/Gin）、OpenAPI 3.x 规范与前端 TS 调用点",
-    "在运行与发版前拦截未登记接口、漏传必填参数、状态码失配与响应字段改名漂移",
-    "内置本地 .http 与 SSE 流式接口调试台，请求历史与环境变量自动脱敏 Bearer/API 密钥后存盘",
-    "基于 OpenAPI 契约或真实录制响应一键拉起 127.0.0.1 确定性离线 Mock 服务，前后端并行联调不阻塞",
-    "接口文档、请求载荷、鉴权头与脱敏调试记录 100% 保存在本机，绝不经由第三方云端转发"
+    "本机对比三处：16 种框架的后端路由（Express/Fastify/Koa/Hono/Next.js/NestJS/FastAPI/Flask/Spring/Gin 等）、OpenAPI 3.x / Swagger 2.0 接口文档、前端 fetch/axios 调用",
+    "运行前就找出没写进文档的接口、请求方法不一致、漏传必填参数、错误状态没处理、字段名写法不一致",
+    "本机发送 .http 请求和粘贴来的 cURL，可用变量串联多个请求，查看 SSE 流式事件；历史里的 Bearer 令牌和 API 密钥先遮掉再存盘",
+    "用接口文档或录到的真实响应一键启动 127.0.0.1 Mock 服务，数据符合文档约束且每次一致，本机网页可直接调用",
+    "接口文档、请求内容、密钥和调试记录都只保存在本机，不经过第三方服务器"
   ],
   "keywords": [
     "api contract drift",
@@ -50,6 +50,10 @@
     "nestjs",
     "fastapi",
     "gin",
+    "spring",
+    "flask",
+    "hono",
+    "curl",
     "postman alternative",
     "bruno alternative",
     "hoppscotch",
@@ -96,5 +100,9 @@
   },
   "homepage": "https://zhiyuanv.com/pactpulse.html",
   "repository": "https://github.com/gifts1912/PactPulse",
+  "packageNames": {
+    "harness": "dsh-pactpulse",
+    "mcp": "pactpulse-mcp"
+  },
   "category": "development"
 }

@@ -2,24 +2,32 @@
 
 ## Unreleased
 
+## 0.1.10 (2026-12-21)
+
+- On a slow or dead network the page no longer waits for the account answer: its buttons work at once, instead of after up to 8 seconds.
+- The 3-way check now reads source code with real parsers. Koa, Hono, Nitro, SvelteKit, Flask, Spring, Echo, Fiber, Chi and Go net/http routes are recognised, prefixes set in other files are applied, and wrapped axios clients, `.vue` / `.svelte` files, SWR, EventSource and Angular HttpClient calls are found.
+- OpenAPI files: Swagger 2.0, `$ref` across files, and standard YAML are read correctly. When a project has several, the one that matches the most routes is used.
+- Far fewer false alarms: what cannot be read from the code is left out and listed as a note instead of being reported.
+- Request runner: `@variables`, `{{$guid}}` and similar, `{{login.response.body.$.token}}`, multi-line queries, GraphQL and pasted cURL commands. Pick which request to send when a text has several. Cmd/Ctrl+Enter sends.
+- An SSE stream that never closes now shows the events received so far instead of an error.
+- Mock server: local pages can call it (CORS), `/users/me` wins over `/users/{id}`, paths work with or without the server prefix, and generated data follows patterns, ranges, enums and formats in the schema.
+- The result page lists findings first, can be filtered in large projects, and reads well in a narrow panel. In Chinese, findings are now in Chinese.
+
 ## 0.1.9 (2026-12-21)
 
 - Recommendations: the panel offers other Yunfan tools at the same three moments as every Yunfan plugin: right after a task finishes, after a result has been on screen for a few seconds, and in the account panel's "More tools" list. One card at a time, dismissable with one click, never while you are typing or while a problem needs your attention.
 - The card's slot now docks to the bottom of the window so a counted recommendation was really on screen.
-
 
 ## 0.1.8 (2026-12-21)
 
 - VS Code: the card payment page opens beside the panel instead of over it, so paying no longer hides the panel (with two or more editor groups open it takes a tab as before).
 - Narrow panels: the refund confirmation and error messages are no longer cut off.
 
-
 ## 0.1.7 (2026-12-20)
 
 - Buying by card (outside mainland China): the card form starts loading as soon as the Pro window or the account panel appears, comes back into the panel by itself when it was slow to load, and is drawn dark in a dark panel.
 - VS Code: the card payment page opens in the editor's own browser tab (VS Code 1.109 or later) instead of sending you to the system browser.
 - An account that already has Pro is no longer handed an unpaid order.
-
 
 ## 0.1.6 (2026-12-17)
 

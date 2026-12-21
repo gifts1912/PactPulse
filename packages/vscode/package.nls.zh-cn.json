@@ -7,7 +7,7 @@
   "walkthrough.title": "30 秒上手 PactPulse 三端契约防漂移与本地 Mock",
   "walkthrough.description": "无需上云或手写繁琐用例，本机一键对齐后端路由、OpenAPI 3.x 与前端 fetch/axios 调用方。",
   "walkthrough.stepScan.title": "1. 一键扫描后端路由、OpenAPI 与前端调用方",
-  "walkthrough.stepScan.description": "支持 Express、Fastify、Next.js、NestJS、FastAPI 与 Go Gin，自动识别字段大小写漂移、必填参数缺失与 HTTP 方法冲突。\n[立即检查契约漂移](command:pactpulse.checkDrift)",
+  "walkthrough.stepScan.description": "支持 Express、Fastify、Koa、Hono、Next.js、NestJS、Nitro、SvelteKit、FastAPI、Flask、Spring、Gin、Echo、Fiber、Chi 和 Go 标准库，自动识别字段大小写漂移、必填参数缺失与 HTTP 方法冲突。\n[立即检查契约漂移](command:pactpulse.checkDrift)",
   "walkthrough.stepScan.media": "walkthroughs/step-scan.zh-cn.md",
   "walkthrough.stepRunner.title": "2. 本地 .http / REST 与 SSE 流式调试",
   "walkthrough.stepRunner.description": "在工作台直接运行 .http 请求块与 SSE 事件流，请求头中的 Authorization 与 x-api-key 自动脱敏显示。",

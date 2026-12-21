@@ -7,7 +7,7 @@
   "walkthrough.title": "Get Started with PactPulse 3-Way Contract Drift & Mock in 30s",
   "walkthrough.description": "Catch snake_case vs camelCase mismatches, missing routes, and unhandled 4xx errors before runtime — 100% locally.",
   "walkthrough.stepScan.title": "1. Scan Backend, OpenAPI & Frontend in One Click",
-  "walkthrough.stepScan.description": "Run PactPulse to align Express, Fastify, Next.js, NestJS, FastAPI, or Gin routes against OpenAPI 3.x and fetch/axios callers.\n[Check 3-Way Drift Now](command:pactpulse.checkDrift)",
+  "walkthrough.stepScan.description": "Run PactPulse to align Express, Fastify, Koa, Hono, Next.js, NestJS, Nitro, SvelteKit, FastAPI, Flask, Spring, Gin, Echo, Fiber, Chi, and Go net/http routes against OpenAPI 3.x and fetch/axios callers.\n[Check 3-Way Drift Now](command:pactpulse.checkDrift)",
   "walkthrough.stepScan.media": "walkthroughs/step-scan.en.md",
   "walkthrough.stepRunner.title": "2. Debug .http, REST & SSE Streams Locally",
   "walkthrough.stepRunner.description": "Test endpoints with .http files or direct requests in the Studio UI. Authorization and x-api-key headers are masked automatically.",

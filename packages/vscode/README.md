@@ -4,9 +4,9 @@
 
 ## Features
 
-- **3-Way Contract Drift Matrix**: Compares Express, Fastify, Next.js App Router, NestJS, FastAPI, and Go Gin routes against OpenAPI 3.x (JSON & YAML) and frontend `fetch` / `axios` callers. Flags `FIELD_CASING_DRIFT` (`user_id` vs `userId`), `METHOD_MISMATCH`, `MISSING_BACKEND_ROUTE`, `UNDOCUMENTED_ROUTE`, `MISSING_REQUIRED_PARAM`, `RESPONSE_FIELD_DRIFT`, and `UNHANDLED_ERROR_STATUS`.
-- **Local `.http` / REST & SSE Runner**: Parse `.http` files, measure latency, inspect SSE chunk timelines, and mask `Authorization` / `x-api-key` secrets automatically.
-- **Deterministic `127.0.0.1` OpenAPI Mock**: Spin up a local mock server directly from OpenAPI schemas with status code overrides.
+- **3-Way Contract Drift Matrix**: Compares Express, Fastify, Koa, Hono, Next.js, NestJS, Nitro, SvelteKit, FastAPI, Flask, Spring, Gin, Echo, Fiber, Chi, and Go net/http routes against OpenAPI 3.x / Swagger 2.0 (JSON & YAML) and frontend callers (`fetch`, `axios` and wrapped clients, SWR, EventSource, Angular HttpClient). Flags `FIELD_CASING_DRIFT` (`user_id` vs `userId`), `METHOD_MISMATCH`, `MISSING_BACKEND_ROUTE`, `UNDOCUMENTED_ROUTE`, `MISSING_REQUIRED_PARAM`, `RESPONSE_FIELD_DRIFT`, and `UNHANDLED_ERROR_STATUS`.
+- **Local `.http` / REST & SSE Runner**: Send `.http` files (VS Code REST Client syntax) and pasted cURL commands, reuse values from an earlier response, measure latency, inspect SSE chunk timelines, and mask `Authorization` / `x-api-key` secrets automatically.
+- **Deterministic `127.0.0.1` OpenAPI Mock**: Spin up a local mock server directly from an OpenAPI file or recorded responses, callable from local pages, with status code overrides.
 - **Zero Cloud / LLM Cost**: 100% deterministic local analysis on Node >= 24.
 
 ## Commands
