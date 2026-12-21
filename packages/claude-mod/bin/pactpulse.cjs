@@ -12166,7 +12166,7 @@ var import_node_path16 = require("node:path");
 // package.json
 var package_default = {
   name: "pactpulse",
-  version: "0.1.8",
+  version: "0.1.9",
   private: true,
   type: "module",
   description: "Local-first API client, 3-way OpenAPI 3.x contract drift detector (Backend \u2194 OpenAPI \u2194 Frontend), .http/SSE runner with secret masking, and deterministic 127.0.0.1 mock server for Cursor, Claude Code, Codex, VS Code & dsh.",
@@ -12245,7 +12245,7 @@ function productHome(product, env2 = process.env, home2 = (0, import_node_os8.ho
 }
 
 // src/account.ts
-var PROMO_PLACEMENTS = ["contract_checked"];
+var PROMO_PLACEMENTS = ["contract_checked", "view_opened"];
 function createAccount(product = PRODUCT) {
   const sold = product.sold;
   if (!sold) return void 0;
