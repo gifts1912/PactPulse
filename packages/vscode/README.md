@@ -18,5 +18,5 @@
 ## Privacy & Pricing
 
 - 100% local code scanning, HTTP execution, and mocking.
-- Free on 5 of your own projects, without signing in. After the 5 free uses, new projects need Pro: ¥19.9 one-time lifetime in mainland China (WeChat Pay) or $5 one-time lifetime elsewhere (card), with a 7-day full refund. The page shows the WeChat Pay code at once; Pro unlocks on payment, and linking an email comes afterwards. Earlier purchases remain valid.
+- Free and unlimited, without signing in: scanning, drift checks, requests, history and mock previews. Starting a mock server of your own API needs Pro: ¥19.9 one-time lifetime in mainland China (WeChat Pay) or $5 one-time lifetime elsewhere (card), with a 7-day full refund. The page shows the WeChat Pay code at once; Pro unlocks on payment, and linking an email comes afterwards. Earlier purchases remain valid.
 - Homepage: https://zhiyuanv.com/pactpulse.html · Privacy: https://zhiyuanv.com/software.html#pactpulse-privacy
