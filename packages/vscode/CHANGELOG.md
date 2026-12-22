@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.1.12 (2026-12-22)
+
+- Fixed: the link that switches the payment window between WeChat Pay and a bank card did nothing.
+- Easier to read: stronger contrast for the example strip and the payment status, and the price note always matches the amount charged.
+
 ## 0.1.11 (2026-12-22)
 
 - What is free changed: scanning, the 3-way contract check, sending requests, history and mock previews are free without a limit. Starting a mock server from your own API or recorded responses needs Pro; stopping it, its status and the example mock are free.
