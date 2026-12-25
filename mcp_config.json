@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "pactpulse-mcp@0.1.16",
+        "pactpulse-mcp@0.1.17",
         "mcp"
       ]
     }

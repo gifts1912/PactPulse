@@ -11,3 +11,5 @@ API contract drift & OpenAPI mock: compare backend routes (Express, FastAPI, Spr
 - Scanning, drift checks, requests, history and mock previews are free and unlimited, without signing in. Starting a mock server of your own API needs Pro: ¥19.9 one-time lifetime (mainland China, WeChat Pay) or $5 one-time lifetime (card), 7-day full refund
 
 Homepage: https://zhiyuanv.com/pactpulse.html
+
+To open it without a file, click “+” in the right sidebar and pick the **PactPulse** card.
