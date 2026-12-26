@@ -8,7 +8,7 @@ API contract drift & OpenAPI mock: compare backend routes (Express, FastAPI, Spr
 
 - Zero cloud/LLM inference cost — 100% deterministic local analysis
 - Right-sidebar Studio UI + bundled `pactpulse` skill + `/pactpulse` command
-- Scanning, drift checks, requests, history and mock previews are free and unlimited, without signing in. Starting a mock server of your own API needs Pro: ¥19.9 one-time lifetime (mainland China, WeChat Pay) or $5 one-time lifetime (card), 7-day full refund
+- Scanning, drift checks, requests, history and mock previews are free and unlimited, without signing in. Starting a mock server of your own API needs Pro: ¥19.9 one-time lifetime (mainland China, WeChat Pay) or $5 one-time lifetime (card)
 
 Homepage: https://zhiyuanv.com/pactpulse.html
 

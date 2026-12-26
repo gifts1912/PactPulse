@@ -7263,7 +7263,7 @@ __export(cli_exports, {
   runCli: () => runCli
 });
 module.exports = __toCommonJS(cli_exports);
-var import_node_child_process4 = require("node:child_process");
+var import_node_child_process5 = require("node:child_process");
 var import_node_fs21 = require("node:fs");
 var import_node_path27 = require("node:path");
 var import_node_util2 = require("node:util");
@@ -12692,6 +12692,9 @@ var import_node_net = require("node:net");
 var import_node_path17 = require("node:path");
 var STOP_FRESH_MS = 3 * 6e4;
 
+// ../../packages/kit-node/dist/open-url.js
+var import_node_child_process3 = require("node:child_process");
+
 // src/product.ts
 var import_node_os9 = require("node:os");
 var import_node_path18 = require("node:path");
@@ -12699,7 +12702,7 @@ var import_node_path18 = require("node:path");
 // package.json
 var package_default = {
   name: "pactpulse",
-  version: "0.1.17",
+  version: "0.1.19",
   private: true,
   type: "module",
   description: "Local-first API client, 3-way OpenAPI 3.x contract drift detector (Backend \u2194 OpenAPI \u2194 Frontend), .http/SSE runner with secret masking, and deterministic 127.0.0.1 mock server for Cursor, Claude Code, Codex, VS Code & dsh.",
@@ -12766,8 +12769,7 @@ var PRODUCT_CONFIG = {
   entitlement: "pactpulse.pro",
   appName: "PactPulse",
   homeDir: ".pactpulse",
-  trialDays: 0,
-  refundDays: 7
+  trialDays: 0
 };
 var PRICE = { zh: "\xA519.9", en: "$5", fen: 1990, cents: 500 };
 
@@ -43442,7 +43444,7 @@ async function executeHttpRequest(options, onSent) {
 }
 
 // src/core/route-scanner.ts
-var import_node_child_process3 = require("node:child_process");
+var import_node_child_process4 = require("node:child_process");
 var import_node_fs16 = require("node:fs");
 var import_node_path21 = require("node:path");
 
@@ -66510,7 +66512,7 @@ function rankSpecs(paths) {
 }
 function listFiles2(repoRoot) {
   if ((0, import_node_fs16.existsSync)((0, import_node_path21.join)(repoRoot, ".git"))) {
-    const git = (0, import_node_child_process3.spawnSync)("git", ["-C", repoRoot, "ls-files", "-z", "--cached", "--others", "--exclude-standard"], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, timeout: 2e4, windowsHide: true });
+    const git = (0, import_node_child_process4.spawnSync)("git", ["-C", repoRoot, "ls-files", "-z", "--cached", "--others", "--exclude-standard"], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024, timeout: 2e4, windowsHide: true });
     if (git.status === 0 && git.stdout) return git.stdout.split("\0").filter((p) => p && !p.split("/").slice(0, -1).some((d) => IGNORED_DIRS.has(d)));
   }
   const out = [];
@@ -70860,7 +70862,7 @@ var ProRequired = class extends Error {
   }
 };
 var SOLD_PRICE = PRODUCT.sold?.price;
-var PRO_OFFER = SOLD_PRICE ? `${SOLD_PRICE.zh} lifetime (7-day full refund) in mainland China, ${SOLD_PRICE.en} lifetime (7-day full refund) elsewhere` : "";
+var PRO_OFFER = SOLD_PRICE ? `${SOLD_PRICE.zh} lifetime in mainland China, ${SOLD_PRICE.en} lifetime elsewhere` : "";
 var PRO_REQUIRED = `No mock server was started: serving a mock of your own API needs ${PRODUCT.name} Pro${PRO_OFFER ? ` (${PRO_OFFER})` : ""}. Scanning, drift checks, sending requests, history and previewing mock responses are free and unlimited.`;
 var PRO_REQUIRED_MCP = `${PRO_REQUIRED} Tell the user that and that pactpulse_open opens the Studio where they can buy Pro or sign in, and stop. Do not work around it.`;
 function createPactPulse(account, host, product = PRODUCT) {
@@ -71477,7 +71479,7 @@ function webDir() {
 function openInBrowser(url2) {
   if (process.env[`${PRODUCT.envPrefix}_NO_BROWSER`] === "1" || !/^https?:\/\//.test(url2)) return;
   const [command, args] = process.platform === "darwin" ? ["open", [url2]] : process.platform === "win32" ? ["rundll32", ["url.dll,FileProtocolHandler", url2]] : ["xdg-open", [url2]];
-  (0, import_node_child_process4.spawn)(command, args, { stdio: "ignore", detached: true }).on("error", () => void 0).unref();
+  (0, import_node_child_process5.spawn)(command, args, { stdio: "ignore", detached: true }).on("error", () => void 0).unref();
 }
 function printSteps(steps2) {
   for (const step of steps2) {
