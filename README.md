@@ -40,7 +40,7 @@ codex plugin marketplace add gifts1912/PactPulse
 
 - **3-Way Contract Drift Matrix**: Scans Express, Fastify, Koa, Hono, Next.js, NestJS, Nitro, SvelteKit, FastAPI, Flask, Spring, Gin, Echo, Fiber, Chi, and Go net/http routes against OpenAPI 3.x / Swagger 2.0 (`JSON` & `YAML`, `$ref` across files, `allOf`) and frontend callers (`fetch`, `axios` and wrapped clients, SWR, EventSource, Angular HttpClient). Router prefixes set in other files and proxy prefixes are lined up automatically.
 - **7 Drift Categories with `file:line` Evidence**: Flags `FIELD_CASING_DRIFT` (`user_id` vs `userId`), `MISSING_REQUIRED_PARAM`, `METHOD_MISMATCH`, `MISSING_BACKEND_ROUTE`, `UNDOCUMENTED_ROUTE`, `RESPONSE_FIELD_DRIFT`, and `UNHANDLED_ERROR_STATUS` (`409` / `422`), computing a `0..100` Contract Sync Score.
-- **Local `.http` / REST & SSE Runner**: Send `.http` files (VS Code REST Client syntax: `###` blocks, `@variables`, `{{$guid}}`, `{{login.response.body.$.token}}`) and pasted cURL commands, inspect `text/event-stream` SSE chunk timelines, measure latency, and automatically mask `Authorization: Bearer ****` and `x-api-key: ****` headers.
+- **Local `.http` / REST & SSE Runner**: Send `.http` files (VS Code REST Client syntax: `###` blocks, `@variables`, `{{$guid}}`, `{{login.response.body.$.token}}`) and pasted cURL commands, inspect `text/event-stream` SSE chunk timelines, measure latency, and automatically mask `Authorization: Bearer ****` and custom credential headers.
 - **Deterministic `127.0.0.1` OpenAPI Mock**: Spin up an ephemeral local mock server from an OpenAPI file or recorded responses. Data follows the schema and stays the same between runs, local pages can call it (CORS), and `?_mockStatus=409`, `x-mock-status` or `Prefer: code=409, example=name` picks another documented response.
 - **Zero-Setup Studio UI**: Run `pactpulse serve --open` (or open `?demo=1` / click **Try Demo** in DeepSeek Harness) to inspect the interactive drift matrix, `.http`/SSE runner, and local mock with zero repo setup.
 
@@ -78,9 +78,9 @@ pre-commit:
 npx -y pactpulse-mcp@latest drift --repo .
 ```
 
-## Configuration
+## Example: MCP & Harness Client Setup
 
-Add PactPulse to any MCP-compatible client (`~/.cursor/mcp.json`, `.mcp.json`, or Antigravity `mcp_config.json`):
+Use PactPulse in any MCP-compatible client (`~/.cursor/mcp.json`, `.mcp.json`, or Antigravity `mcp_config.json`):
 
 ```json
 {
