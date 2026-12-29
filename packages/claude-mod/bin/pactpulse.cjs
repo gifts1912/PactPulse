@@ -11046,7 +11046,8 @@ function applyEntitlement(ctx, state) {
     ctx.subscription = { expiresAt, renews: state.renews === true, ...state.trial === true && { trial: true } };
   else
     delete ctx.subscription;
-  ctx.expired = connected && !active && state.expired === true && state.entitlement === ctx.kit.config.entitlement;
+  const pastExpiry = Number.isFinite(expiresAt) && expiresAt <= Date.now();
+  ctx.expired = connected && !active && (state.expired === true || pastExpiry) && state.entitlement === ctx.kit.config.entitlement;
   const refundUntil = typeof state.refundEligibleUntil === "string" ? Date.parse(state.refundEligibleUntil) : NaN;
   if ((active || ctx.pieces.length) && !ctx.subscription?.renews && Number.isFinite(refundUntil) && refundUntil > Date.now())
     ctx.refundEligibleUntil = refundUntil;
@@ -12715,7 +12716,7 @@ var import_node_path18 = require("node:path");
 // package.json
 var package_default = {
   name: "pactpulse",
-  version: "0.1.20",
+  version: "0.1.21",
   private: true,
   type: "module",
   description: "Local-first API client, 3-way OpenAPI 3.x contract drift detector (Backend \u2194 OpenAPI \u2194 Frontend), .http/SSE runner with secret masking, and deterministic 127.0.0.1 mock server for Cursor, Claude Code, Codex, VS Code & dsh.",
@@ -12773,7 +12774,8 @@ var product_default = {
   homeDir: ".pactpulse",
   generated: "src/product.generated.ts",
   productId: "pactpulse-pro",
-  trialDays: 0
+  trialDays: 0,
+  version: "0.1.21"
 };
 
 // src/product.generated.ts

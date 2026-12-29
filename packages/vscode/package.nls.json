@@ -1,11 +1,11 @@
 {
   "displayName": "API Contract Drift & OpenAPI Mock · PactPulse",
-  "description": "API contract drift & OpenAPI mock: compare backend routes, OpenAPI 3.x specs and frontend fetch/axios calls for 7 kinds of API mismatch, send .http and SSE requests in a local API client, and run a 127.0.0.1 mock server. 100% local.",
+  "description": "API contract drift & OpenAPI mock: align Express/Fastify/Next.js/FastAPI/Spring/Go routes, OpenAPI 3.x specs and frontend callers, run .http & SSE requests locally, and start a deterministic 127.0.0.1 mock server.",
   "pactpulse.openStudio.title": "PactPulse: Open API Drift & Mock Studio",
   "pactpulse.checkDrift.title": "PactPulse: Check 3-Way Contract Drift Now",
   "pactpulse.rateExtension.title": "PactPulse: Rate 5 Stars ⭐",
   "walkthrough.title": "Get Started with PactPulse 3-Way Contract Drift & Mock in 30s",
-  "walkthrough.description": "Catch snake_case vs camelCase mismatches, missing routes, and unhandled 4xx errors before runtime — 100% locally.",
+  "walkthrough.description": "API contract drift & OpenAPI mock: align Express/Fastify/Next.js/FastAPI/Spring/Go routes, OpenAPI 3.x specs and frontend callers, run .http & SSE requests locally, and start a deterministic 127.0.0.1 mock server.",
   "walkthrough.stepScan.title": "1. Scan Backend, OpenAPI & Frontend in One Click",
   "walkthrough.stepScan.description": "Run PactPulse to align Express, Fastify, Koa, Hono, Next.js, NestJS, Nitro, SvelteKit, FastAPI, Flask, Spring, Gin, Echo, Fiber, Chi, and Go net/http routes against OpenAPI 3.x and fetch/axios callers.\n[Check 3-Way Drift Now](command:pactpulse.checkDrift)",
   "walkthrough.stepScan.media": "walkthroughs/step-scan.en.md",
