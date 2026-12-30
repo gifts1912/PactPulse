@@ -9,7 +9,7 @@
       "name": "pactpulse",
       "source": "./packages/claude-plugin",
       "description": "API contract drift & OpenAPI mock: align Express/Fastify/Next.js/FastAPI/Spring/Go routes, OpenAPI 3.x specs and frontend callers, run .http & SSE requests locally, and start a deterministic 127.0.0.1 mock server.",
-      "version": "0.1.25",
+      "version": "0.1.26",
       "author": {
         "name": "Zhiyuan Vision",
         "email": "contact@zhiyuanv.com",
@@ -64,7 +64,7 @@
     }
   ],
   "metadata": {
-    "version": "0.1.25",
+    "version": "0.1.26",
     "description": "API contract drift & OpenAPI mock: align Express/Fastify/Next.js/FastAPI/Spring/Go routes, OpenAPI 3.x specs and frontend callers, run .http & SSE requests locally, and start a deterministic 127.0.0.1 mock server."
   }
 }
